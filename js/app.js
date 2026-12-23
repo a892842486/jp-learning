@@ -15,27 +15,50 @@
   const load = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 略過 */ } };
 
-  /* ---------- 紅蘿蔔與花丸：聽完一句撿一根，整課影子跟讀完得到花丸 ---------- */
-  let bag = {};
-  try { bag = JSON.parse(load("jp-carrots")) || {}; } catch (e) { /* 資料壞掉就從頭撿 */ }
-  const got = id => bag[id] || (bag[id] = { keys: [], done: false });
-  const talk = l => l.dialogue.filter(d => !d.title);
-
+  /* ---------- 紅蘿蔔與花丸：角色扮演自己說出來一句撿一根，每一關都過了得到花丸 ---------- */
   const CARROT = '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#6fa35c" d="M3 0h1v2H3zM5 0h1v1H5zM4 1h1v1H4zM6 2h1v1H6z"/><path fill="#ea8a3f" d="M2 2h4v2H2zM2 4h3v1H2zM1 5h3v1H1zM1 6h2v1H1zM0 7h2v1H0z"/></svg>';
-  const HANAMARU = '<svg class="hanamaru" viewBox="0 0 40 40" role="img" aria-label="花丸：影子跟讀完成" fill="none" stroke="#d0493a" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="20" r="17.5" fill="#fffdf6" stroke="none"/><path d="M20 20c2-3 6 0 4 4s-10 3-10-4 9-11 14-5 2 15-7 15"/><path d="M12 10a5 5 0 0 1 8-3 5 5 0 0 1 9 2 5 5 0 0 1 5 8 5 5 0 0 1-1 9 5 5 0 0 1-7 6 5 5 0 0 1-10 1 5 5 0 0 1-8-5 5 5 0 0 1-2-9 5 5 0 0 1 6-9z"/></svg>';
 
   function drawBag(l) {
-    const stop = nav.querySelector(`[data-id="${l.id}"]`), n = talk(l).filter(d => got(l.id).keys.includes(d.audio)).length;
-    stop.querySelector(".got").innerHTML = CARROT + `<span>${n} / ${talk(l).length}</span>`;
-    if (got(l.id).done && !stop.querySelector(".hanamaru")) stop.insertAdjacentHTML("beforeend", HANAMARU);
+    const stop = nav.querySelector(`[data-id="${l.id}"]`), c = roleplay.carrots(l), left = roleplay.lessonStamp(l);
+    stop.querySelector(".got").innerHTML = CARROT + `<span>${c.got} / ${c.all}</span>`;
+    stop.querySelector(".hanamaru")?.remove();
+    if (left !== null) stop.insertAdjacentHTML("beforeend", Bunny.HANAMARU);
+    stop.classList.toggle("faded", left !== null && left <= 0);
+    drawStreak();
   }
 
-  function pick(line) {
-    const b = got(current.id);
-    if (!line.talk || !line.key || b.keys.includes(line.key)) return;
-    b.keys.push(line.key);
-    save("jp-carrots", JSON.stringify(bag));
-    drawBag(current);
+  const STATE = { done: "打卡了", nap: "午睡", "": "沒有打卡" };
+  function drawStreak() {
+    const v = roleplay.streak(), box = $("streak");
+    const btn = h("button", "streak-main");
+    btn.type = "button";
+    btn.title = `讓${Bunny.name()}跳舞`;
+    btn.innerHTML = Bunny.face(v.done ? "done" : v.asleep ? "nap" : "wait");
+    const text = h("span");
+    text.append(h("strong", "", `連勝 ${v.count} 天`), h("span", "sub", v.done
+      ? `今天打卡了，說了 ${v.said} 句`
+      : v.asleep ? `${Bunny.name()}睡著了，說 ${v.left} 句叫醒牠` : `今天再說出 ${v.left} 句就打卡`));
+    btn.append(text);
+    btn.addEventListener("click", () => street.dance());
+
+    const week = h("ol", "week");
+    v.week.forEach(d => {
+      const li = h("li", d.today ? "now" : "");
+      li.innerHTML = Bunny.face(d.state);
+      li.firstElementChild.setAttribute("role", "img");
+      li.firstElementChild.setAttribute("aria-label", STATE[d.state] || STATE[""]);
+      li.append(h("span", "", d.today ? "今天" : d.name));
+      week.append(li);
+    });
+
+    const naps = h("div", "naps"), row = h("div", "tickets");
+    row.setAttribute("role", "img");
+    row.setAttribute("aria-label", `午睡券還有 ${v.naps} 張，最多 ${v.max} 張`);
+    for (let i = 0; i < v.max; i++) row.insertAdjacentHTML("beforeend", Bunny.ticket(i < v.naps));
+    naps.append(row, h("span", "sub", v.naps ? "午睡券：漏一天自動用一張" : "午睡券：打卡一天補一張"));
+    box.replaceChildren(btn, week, naps);
+    $("wallet").textContent = closet.wallet();
+    Bunny.portrait($("me"));
   }
 
   /* ---------- 小工具 ---------- */
@@ -68,7 +91,6 @@
   let token = 0;               // 每次播放或停止就 +1，用來中斷連續播放
   let curDone = null;
   let lines = [];              // 目前這一課的對話
-  let current = null;          // 目前這一課
   const trail = Bunny.trail($("trail"));
 
   function setStatus(t) { if (status.textContent !== t) status.textContent = t; }
@@ -140,7 +162,6 @@
     stopBtn.disabled = false;
     await speak(line);
     if (my !== token) return;
-    pick(line);
     stopBtn.disabled = true;
   }
 
@@ -176,7 +197,6 @@
       follow(list[i].el);
       const ms = await speak(list[i]);
       if (my !== token) return;
-      pick(list[i]);
       if (shadow) {
         trail.yourTurn();
         if (!(await wait(Math.max(SHADOW_MIN, ms + SHADOW_EXTRA), my, "換你唸 " + tag))) return;
@@ -186,18 +206,15 @@
     }
     setMode(null);
     trail.stop();
-    if (shadow) {
-      got(current.id).done = true;
-      save("jp-carrots", JSON.stringify(bag));
-      drawBag(current);
-    }
-    setStatus(shadow ? "整課跟讀完成，得到花丸！" : "播放完畢，這一課的紅蘿蔔都撿到了！");
+    setStatus(shadow ? "整課跟讀完成！去角色扮演試試看" : "播放完畢");
   }
 
   /* ---------- 畫面 ---------- */
   // 把日文、中文放進一個可以點的框；回傳播放時需要的資料
+  const toLine = (d, el) => ({ text: d.say || d.reading || plain(d.jp), el, key: d.audio });
+
   function fill(box, d) {
-    const line = { text: d.say || d.reading || plain(d.jp), el: box, key: d.audio };
+    const line = toLine(d, box);
     const say = h("button", "say");
     say.type = "button";
     say.append(jpEl("span", "jp", d.jp));
@@ -254,7 +271,6 @@
   function render(lesson) {
     app.replaceChildren();
     lines = [];
-    current = lesson;
     document.title = `第 ${lesson.id} 課 ${lesson.title}｜日文口說練習`;
 
     const scene = h("section", "scene");
@@ -270,15 +286,18 @@
     scene.append(options);
     app.append(scene);
 
+    // 角色扮演
+    app.append(h("h2", "", "換你開口"), h("p", "lead", "店員會用日文問你。先自己說出來，再對答案。"));
+    app.append(roleplay.list(lesson));
+
     // 對話
+    app.append(h("h2", "", "對話"));
     const chat = h("section", "chat");
     lesson.dialogue.forEach(d => {
       if (d.title) return chat.append(h("h3", "", d.title));
       const line = h("div", "line " + d.who);
       const bubble = h("div", "bubble");
-      const data = fill(bubble, d);
-      data.talk = true;
-      lines.push(data);
+      lines.push(fill(bubble, d));
       line.append(h("div", "who", d.name), bubble);
       chat.append(line);
     });
@@ -304,11 +323,45 @@
 
     const next = lessons[lessons.indexOf(lesson) + 1];
     if (next) {
-      const a = h("a", "next", `帶兔兔去下一站：${next.title}`);
+      const a = h("a", "next", `帶${Bunny.name()}去下一站：${next.title}`);
       a.href = "#" + next.id;
       app.append(a);
     }
   }
+
+  const roleplay = Roleplay({
+    h, jpEl, toLine, speak, stopAll, load, save, onLeave: () => sound.back(),
+    onChange(lesson) {
+      drawBag(lesson);
+      app.querySelector(".levels").replaceWith(roleplay.list(lesson));
+    },
+    // 打卡或叫醒兔兔：回到街上，兔兔跳舞
+    onCheckin() {
+      scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
+      street.dance();
+    }
+  });
+
+  /* ---------- 小音效：走路聲、點擊聲 ---------- */
+  let soundOn = load("jp-sound") !== "off";
+  const sound = Sound(soundOn), soundBtn = $("sound");
+  const drawSound = () => { soundBtn.textContent = soundOn ? "音效：開" : "音效：關"; };
+  soundBtn.addEventListener("click", () => { soundOn = !soundOn; save("jp-sound", soundOn ? "on" : "off"); sound.set(soundOn); drawSound(); });
+  drawSound();
+  Bunny.onStep(sound.step);
+  // 所有按鈕和連結共用；own-sound 有自己的聲音
+  document.addEventListener("click", e => { const b = e.target.closest("button, a, summary, input[type=checkbox]"); if (!b || b.classList.contains("own-sound")) return;
+    if (b.dataset.sound === "back") sound.back();
+    else if (b.matches(".main, .level, .closet-open, .next, .stop")) sound.go();
+    else sound.tap();
+  }, true);
+
+  const closet = Closet({
+    h, load, save, sound, carrot: CARROT,
+    earned: () => roleplay.totals().all,
+    onChange() { street.refresh(); drawStreak(); }
+  });
+  $("closet").addEventListener("click", closet.open);
 
   /* ---------- 課程切換（網址 #3 就是第 3 課，上一頁也能用） ---------- */
   const street = Bunny.street($("street"), lessons.map(l => l.shop));
@@ -374,6 +427,13 @@
   document.body.classList.toggle("no-kana", load("jp-kana") === "false");
 
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  // 隔天回到還開著的分頁時，換成今天的紅蘿蔔
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || document.querySelector("dialog[open]")) return;
+    lessons.forEach(drawBag);
+    const list = app.querySelector(".levels"), now = lessons.find(l => String(l.id) === load("jp-lesson"));
+    if (list && now) list.replaceWith(roleplay.list(now));
+  });
   addEventListener("hashchange", () => show(false));
   show(true);
 })();

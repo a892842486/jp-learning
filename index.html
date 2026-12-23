@@ -20,13 +20,24 @@
 <body>
   <header class="top">
     <h1>兔兔的日本散步<small>日常生活日文口說練習</small></h1>
-    <button id="theme" class="ghost" type="button"></button>
+    <div class="top-tools">
+      <button id="sound" class="ghost" type="button"></button>
+      <button id="theme" class="ghost" type="button"></button>
+    </div>
   </header>
 
   <!-- 兔兔街：每一課一間店 -->
   <nav id="lessons" class="street" aria-label="課程">
     <div class="street-in"><canvas id="street" aria-hidden="true"></canvas></div>
   </nav>
+  <!-- 連勝、午睡券和衣櫃 -->
+  <section class="streak" aria-label="連勝打卡與衣櫃">
+    <div id="streak"></div>
+    <button id="closet" class="closet-open" type="button">
+      <canvas id="me" aria-hidden="true"></canvas>
+      <span><strong>兔兔衣櫃</strong><span class="got"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#6fa35c" d="M3 0h1v2H3zM5 0h1v1H5zM4 1h1v1H4zM6 2h1v1H6z"/><path fill="#ea8a3f" d="M2 2h4v2H2zM2 4h3v1H2zM1 5h3v1H1zM1 6h2v1H1zM0 7h2v1H0z"/></svg><span><span id="wallet">0</span> 根可以換衣服</span></span></span>
+    </button>
+  </section>
   <main id="app"></main>
 
   <!-- 固定在畫面下方的播放列 -->
@@ -49,6 +60,10 @@
   <script src="lessons/05.js"></script>
 
   <script src="js/bunny.js"></script>
+  <script src="js/streak.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/closet.js"></script>
+  <script src="js/roleplay.js"></script>
   <script src="js/app.js"></script>
 </body>
 

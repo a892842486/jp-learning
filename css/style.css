@@ -1,16 +1,16 @@
 /* ===== 顏色：想換色只改這裡。light-dark(白天, 夜晚) ===== */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f1f3ea, #171c2b);
-  --panel: light-dark(#fbfbf5, #20273a);
+  --bg: light-dark(#dcdfd0, #171c2b);
+  --panel: light-dark(#e8e9dc, #20273a);
   --ink: light-dark(#2b3247, #ebe7dc);
-  --sub: light-dark(#5a6276, #aab2c6);
-  --line: light-dark(#d6dacb, #364059);
-  --accent: light-dark(#6a5689, #cdbbe8);
-  --on-accent: light-dark(#fdfcf8, #231d33);
-  --me: light-dark(#e5ddee, #3b3658);
-  --hit: light-dark(#f8e5ae, #5c4e25);
-  --warn: light-dark(#a2432f, #f2a48f);
+  --sub: light-dark(#4b5367, #aab2c6);
+  --line: light-dark(#bfc4b0, #364059);
+  --accent: light-dark(#5c487c, #cdbbe8);
+  --on-accent: light-dark(#f4f2ea, #231d33);
+  --me: light-dark(#d2c8df, #3b3658);
+  --hit: light-dark(#ecd28c, #5c4e25);
+  --warn: light-dark(#8f3826, #f2a48f);
 
   /* 日文：Klee One（硬筆教科書體）；中文：霞鶩文楷（從同一套字發展出來的） */
   --jp: "Klee One", "UD Digi Kyokasho NP-R", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
@@ -48,6 +48,9 @@ body {
   padding-top: 20px;
 }
 
+.top-tools .ghost { white-space: nowrap; }
+.top-tools { display: flex; flex: none; gap: 8px; }
+
 h1 { font-size: 1.6rem; line-height: 1.4; margin: 0; }
 h1 small { display: block; color: var(--sub); font-size: .95rem; font-weight: 400; }
 h2 { font-size: 1.35rem; margin: 48px 0 14px; }
@@ -71,10 +74,11 @@ button, select {
   color: var(--sub);
   font-size: .95rem;
 }
+@media (max-width: 480px) { .top-tools .ghost { padding: 4px 10px; } }
 
 /* ===== 兔兔街：上面是像素街景，下面是課名與紅蘿蔔 ===== */
 .street {
-  max-width: 768px;
+  width: min(100% - 32px, 882px);
   margin: 18px auto 0;
   overflow-x: auto;
   border: 1px solid var(--line);
@@ -87,16 +91,16 @@ button, select {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  width: max(100%, var(--n) * 150px); /* 每間店至少 150px，放不下就左右滑 */
+  width: max(100%, var(--n) * 176px); /* 每間店至少 176px，放不下就左右滑 */
 }
 
-#street { position: absolute; inset: 0 0 auto; width: 100%; height: 138px; image-rendering: pixelated; }
+#street { position: absolute; inset: 0 0 auto; width: 100%; height: 184px; image-rendering: pixelated; }
 
 .stop {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 146px 12px 12px;
+  padding: 192px 12px 12px;
   border-bottom: 4px solid transparent;
   color: var(--ink);
   line-height: 1.45;
@@ -123,8 +127,102 @@ button, select {
 
 .got svg { width: 16px; height: 16px; }
 
-/* 花丸：整課影子跟讀完成的印章 */
-.hanamaru { position: absolute; top: 6px; right: 10px; width: 40px; height: 40px; rotate: 10deg; }
+/* ===== 兔兔連勝 ===== */
+/* 左上連勝、右上這一週、左下午睡券、右下衣櫃，四格對齊 */
+.streak {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 16px 28px;
+  width: min(100% - 32px, 882px);
+  margin: 12px auto 0;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+}
+
+#streak { display: contents; }
+
+.face { width: 28px; height: 28px; flex: none; }
+.face.none { color: var(--line); }
+.streak-main { display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; text-align: left; line-height: 1.4; }
+.streak-main .face { width: 56px; height: 56px; }
+.streak-main strong { display: block; font-size: 1.35rem; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.week li { display: grid; justify-items: center; min-width: 30px; color: var(--sub); font-size: .85rem; }
+.week .now { color: var(--accent); font-weight: 700; }
+.naps { display: flex; align-items: center; gap: 14px; }
+.naps .sub { font-size: .85rem; line-height: 1.4; }
+.tickets { display: flex; gap: 8px; }
+.ticket { width: 80px; height: 48px; flex: none; transition: rotate .15s; }
+.ticket:nth-child(odd):hover { rotate: -4deg; }
+.ticket:nth-child(even):hover { rotate: 4deg; }
+.ticket.used { color: var(--sub); opacity: .5; }
+.checkin { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 10px 0; padding: 12px; border-radius: 14px; background: var(--hit); text-align: left; }
+.checkin .face { width: 48px; height: 48px; }
+.checkin strong, .checkin .sub { display: block; color: var(--ink); }
+
+/* ===== 兔兔衣櫃 ===== */
+.closet-open {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  padding: 6px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--me);
+  text-align: left;
+  line-height: 1.4;
+}
+
+.closet-open canvas { flex: none; width: 58px; height: 56px; image-rendering: pixelated; }
+.closet-open strong { display: block; }
+
+.closet-open:hover { border-color: var(--accent); }
+.closet-open strong { font-size: 1.1rem; }
+.got, .wallet { display: inline-flex; align-items: center; gap: 6px; }
+.wallet svg, .cloth svg { width: 16px; height: 16px; }
+
+.stage .mirror { aspect-ratio: 150 / 36; }
+.shelf { flex: 1; overflow-y: auto; padding: 0 16px 16px; }
+.shelf h3 { margin: 16px 0 8px; }
+.clothes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+
+.cloth {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 4px 8px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  font-size: .95rem;
+  line-height: 1.4;
+}
+
+.tabs { flex: none; display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.tabs button { flex: 1; min-height: 44px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); color: var(--ink); font-size: 1rem; }
+.tabs button:hover { border-color: var(--accent); }
+.tabs button[aria-pressed=true] { border-color: var(--accent); background: var(--me); color: var(--accent); font-weight: 700; }
+.sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.set { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 18px; }
+.set-try { grid-column: 1 / -1; min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--accent); font-size: 1rem; }
+.set-try:hover { border-color: var(--accent); }
+
+.cloth:hover { border-color: var(--accent); }
+.cloth[aria-pressed=true] { border-color: var(--accent); background: var(--me); }
+.stage .cloth canvas { width: 87px; height: 84px; aspect-ratio: auto; }
+.cloth .sub { display: inline-flex; align-items: center; gap: 4px; font-size: .9rem; }
+.stage .closet-foot { min-height: 78px; justify-content: center; border-top: 1px solid var(--line); }
+.closet-foot .sub { margin: 0; text-align: center; }
+.stage .big:disabled { border-color: var(--line); background: var(--panel); color: var(--sub); cursor: default; }
+
+/* 花丸：過關的印章 */
+.hanamaru { width: 40px; height: 40px; flex: none; rotate: 10deg; }
+.faded .hanamaru { opacity: .4; filter: grayscale(.7); }
+.stop .hanamaru { position: absolute; top: 6px; right: 10px; }
 
 /* ===== 課程開頭 ===== */
 .scene { margin: 32px 0 0; }
@@ -143,6 +241,78 @@ button, select {
 }
 
 .options input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+
+/* ===== 換你開口：關卡清單 ===== */
+.lead { margin: -6px 0 14px; color: var(--sub); }
+.levels h3 { margin: 24px 0 8px; }
+.levels ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+
+.level {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  min-height: 74px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  text-align: left;
+  line-height: 1.45;
+}
+
+.level:hover { border-color: var(--accent); }
+.num { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--me); color: var(--accent); line-height: 34px; text-align: center; }
+.level-text { flex: 1; }
+.level-text strong, .level-text .sub { display: block; }
+.sub { color: var(--sub); font-size: .95rem; }
+
+/* ===== 角色扮演的畫面 ===== */
+.stage {
+  width: min(100%, 640px);
+  max-width: none;
+  height: min(100dvh, 780px);
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.stage[open] { display: flex; flex-direction: column; }
+.stage::backdrop { background: rgb(20 24 38 / .55); }
+.stage canvas { flex: none; display: block; width: 100%; aspect-ratio: 200 / 52; image-rendering: pixelated; }
+.stage-top { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+.stage-top h2 { flex: 1; margin: 0; font-size: 1.15rem; }
+.count { color: var(--sub); font-size: .95rem; }
+.stage-talk { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 18px 16px; }
+.stage-foot { flex: none; display: flex; flex-direction: column; gap: 8px; min-height: 134px; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); }
+
+.cue { width: fit-content; min-width: 220px; max-width: 92%; padding: 10px 18px 14px; border: 1px solid var(--line); border-radius: 18px 18px 18px 5px; background: var(--panel); }
+.cue.playing { border-color: var(--accent); }
+.cue .who { margin: 0; }
+.cue .jp { font-size: 1.3rem; }
+.cue.mine { align-self: flex-end; border-color: transparent; border-radius: 18px 18px 5px 18px; background: var(--me); }
+.cue-text { margin-bottom: 8px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.hint { margin: 2px 0; font-size: 1.35rem; line-height: 1.5; }
+.clock { color: var(--sub); font-variant-numeric: tabular-nums; }
+.answer { margin: 8px 0; padding-top: 6px; border-top: 1px dashed var(--accent); }
+
+.big { min-height: 50px; padding: 6px 18px; border: 1px solid var(--accent); border-radius: 25px; background: transparent; color: var(--accent); }
+.big.main { background: var(--accent); color: var(--on-accent); }
+.big.small { min-height: 40px; padding: 2px 14px; font-size: .95rem; }
+
+.summary { text-align: center; }
+.summary .hanamaru { width: 84px; height: 84px; }
+.summary h3 { margin: 4px 0 8px; font-size: 1.4rem; }
+.summary p { margin: 2px 0; }
+.summary ul { margin: 18px 0 0; padding: 0; list-style: none; text-align: left; }
+.summary li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 8px 4px; border-top: 1px solid var(--line); }
+.summary li > :last-child { flex: none; color: var(--sub); }
+.summary li > .miss { color: var(--warn); }
 
 /* ===== 對話：店員在左、你在右 ===== */
 .chat { display: flex; flex-direction: column; gap: 14px; }
@@ -272,7 +442,11 @@ rt { font-size: .56em; font-weight: 400; color: var(--sub); user-select: none; }
 @media (max-width: 600px) {
   h1 { font-size: 1.3rem; }
 
-  .street { margin-left: 16px; margin-right: 16px; }
+  .streak { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
+  .week { width: 100%; justify-content: space-between; gap: 2px; }
+  .naps { width: 100%; grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: 12px; }
+
+  .stage { width: 100%; height: 100dvh; border: 0; border-radius: 0; }
 
   .scene { margin-top: 22px; }
   .scene h2 { font-size: 1.45rem; }
