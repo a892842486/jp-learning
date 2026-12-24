@@ -78,12 +78,12 @@ window.Ambience = function (kind, makeContext) {
 };
 
 Ambience.RATE = 24000;
-Ambience.KINDS = [["cafe", "咖啡廳"], ["library", "圖書館"], ["rain", "雨聲"], ["sea", "海浪"], ["bugs", "蟲鳴"]];
+Ambience.KINDS = [["fireworks", "煙火"], ["matsuri", "逛祭典"], ["cafe", "咖啡廳"], ["library", "圖書館"], ["rain", "雨聲"], ["sea", "海浪"], ["bugs", "蟲鳴"]];
 
 // 做出一段可以無縫重播的聲音：所有聲音都繞著圈寫進去，尾巴會接回開頭
 Ambience.make = function (kind) {
   const SR = Ambience.RATE, rnd = (a, b) => a + Math.random() * (b - a);
-  const LENGTH = { cafe: 32, library: 34, rain: 12, sea: 27, bugs: 18 }, N = LENGTH[kind] * SR, out = new Float32Array(N);
+  const LENGTH = { fireworks: 40, matsuri: 32, cafe: 32, library: 34, rain: 12, sea: 27, bugs: 18 }, N = LENGTH[kind] * SR, out = new Float32Array(N);
   const add = (i, v) => { out[((i % N) + N) % N] += v; };
 
   // 沙沙聲：濾過高低音的雜訊。先多跑一秒，再把多出來的疊回開頭，接縫就聽不到
@@ -121,6 +121,53 @@ Ambience.make = function (kind) {
   }
   const swell = k => Math.sin(Math.PI * k);
 
+  if (kind === "fireworks") {
+    // 放煙火：咻——升上去，停一下，咚地開花，火花劈哩啪啦落下來。遠近大小都不一樣
+    hiss(100, 600, () => .22);
+    const launch = (t, size, crackle) => {
+      let p = 0;
+      const n = Math.floor(1.1 * SR), top = rnd(1250, 1600);
+      for (let i = 0; i < n; i++) {
+        const k = i / n;
+        p += 2 * Math.PI * (650 + (top - 650) * k ** .7 + 14 * Math.sin(k * 90)) / SR;
+        add(Math.floor(t * SR) + i, Math.sin(p) * .035 * size * swell(k) * (1 - k * .5));
+      }
+      const at = t + 1.5;
+      ring(at, 150, 52, 1.5, .28 * size);                                                   // 肚子感覺得到的低音
+      rustle(at, 1.3, 90, 520, 2.1 * size, k => Math.min(1, k * 60) * Math.exp(-k * 7));     // 手機喇叭也聽得到的「砰」
+      rustle(at + .32, 1.5, 90, 380, .7 * size, k => Math.min(1, k * 12) * Math.exp(-k * 5)); // 遠處的回聲
+      if (crackle) for (let i = 0; i < 55; i++) {
+        const d = rnd(0, 1) ** 1.4 * 1.9;
+        rustle(at + .35 + d, rnd(.008, .025), 1400, 5200, rnd(.12, .5) * size * (1 - d / 2.2), k => (1 - k) ** 2);
+      }
+    };
+    for (const [t, size, crackle] of [[.5, .8, 1], [6.2, .5, 0], [8.6, .95, 1], [15, .6, 1], [17.2, .45, 0], [22.4, .85, 1], [28.2, .55, 0], [29.1, .65, 0], [30.1, 1, 1]]) launch(t + rnd(0, .4), size, crackle);
+  }
+  if (kind === "matsuri") {
+    // 逛祭典：木屐喀啦喀啦走過去，遠遠的太鼓和鉦，風鈴，鐵板滋滋響。不放人聲
+    hiss(120, 700, () => .28);
+    const drum = (t, v) => { ring(t, 165, 88, .7, .3 * v); rustle(t, .16, 120, 700, .55 * v, k => (1 - k) ** 3); };
+    const rim = t => { ring(t, 620, 560, .07, .05); rustle(t, .04, 500, 2200, .12, k => (1 - k) ** 2); };
+    const bell = (t, v) => { for (const [f, a] of [[1720, 1], [2590, .6], [3910, .3]]) ring(t, f, f, .16, .035 * v * a); };
+    for (const from of [0, 8, 20]) {  // 咚、咚、咚咚咚，中間留很長的空
+      for (const [b, v] of [[0, 1], [1, .7], [2, .8], [2.5, .55], [3, .9], [4, 1], [5, .7], [6, .8], [6.5, .55], [7, .9]]) drum(from + 1 + b * .5 + rnd(0, .015), v);
+      for (const b of [1.5, 3.5, 5.5]) rim(from + 1 + b * .5);
+      for (const b of [0, .5, .75, 1, 2, 2.5, 2.75, 3]) bell(from + 1 + b, b % 1 ? .5 : 1);
+    }
+    // 木屐：左右腳音高差一點，慢慢走近再走遠
+    const walk = (from, steps, pace) => {
+      for (let i = 0; i < steps; i++) {
+        const t = from + i * pace + rnd(-.02, .02), v = .3 + .7 * swell(i / (steps - 1)), f = i % 2 ? 940 : 780;
+        ring(t, f * 1.15, f, .09, .15 * v); ring(t, f * 2.4, f * 2.4, .04, .04 * v);
+        ring(t + .075, f * .8, f * .74, .07, .08 * v);
+      }
+    };
+    walk(5.2, 13, .52);
+    walk(14.5, 11, .47);
+    walk(25.2, 12, .55);
+    for (const [t, f] of [[6.8, 2350], [13.4, 2620], [19, 2350], [26.6, 2480], [30.4, 2620]]) { ring(t, f, f, 1.8, .04); ring(t + rnd(.25, .5), f, f, 1.5, .02); }  // 風鈴
+    for (const [t, sec] of [[13, 4.5], [27.5, 4]]) rustle(t, sec, 1800, 5200, .13, k => swell(k) ** .5 * rnd(.6, 1));  // 鐵板
+  }
   if (kind === "cafe") {
     // 咖啡廳：沒有人說話，只有杯盤、攪拌、倒咖啡和遠遠的奶泡機
     hiss(90, 500, t => .5 + .08 * Math.sin(2 * Math.PI * t / 16));
@@ -179,7 +226,7 @@ Ambience.make = function (kind) {
   // 每種聲音調成差不多大聲
   let sum = 0, peak = 0;
   for (const v of out) { sum += v * v; peak = Math.max(peak, Math.abs(v)); }
-  const scale = Math.min({ cafe: .026, library: .024, rain: .03, sea: .045, bugs: .022 }[kind] / Math.sqrt(sum / N), .6 / peak);
+  const scale = Math.min({ fireworks: .04, matsuri: .032, cafe: .026, library: .024, rain: .03, sea: .045, bugs: .022 }[kind] / Math.sqrt(sum / N), .36 / peak);
   for (let i = 0; i < N; i++) out[i] *= scale;
   return out;
 };

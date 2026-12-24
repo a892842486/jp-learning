@@ -457,6 +457,8 @@
     note: '<path fill="currentColor" d="M5 2h8v2H7v7H5zM11 4h2v6h-2z"/><path fill="#e58aa5" d="M3 10h4v3H6v1H3v-1H2v-2h1zM9 9h4v3h-1v1H9v-1H8v-2h1z"/>',
     shuffle: '<path fill="currentColor" d="M1 4h4v2H1zM5 6h2v2H5zM7 8h2v2H7zM9 10h2v2H9z"/><path fill="#e58aa5" d="M1 10h4v2H1zM5 8h2v2H5zM7 6h2v2H7zM9 4h2v2H9z"/><path fill="#f0c04a" d="M11 2h2v2h2v2h-2v2h-2zM11 8h2v2h2v2h-2v2h-2z"/>',
     rest: '<path fill="currentColor" d="M4 3h5v2H6v6H4z"/><path fill="#8d99a5" d="M2 10h4v3H5v1H2v-1H1v-2h1z"/>',
+    fireworks: '<path fill="#f0c04a" d="M7 1h2v3H7zM7 10h2v3H7zM2 6h3v2H2zM11 6h3v2h-3z"/><path fill="#e2574c" d="M3 2h2v2H3zM11 2h2v2h-2zM3 10h2v2H3zM11 10h2v2h-2z"/><path fill="#fffbe0" d="M7 6h2v2H7z"/><path fill="#8d99a5" d="M7 14h2v1H7z"/>',
+    matsuri: '<path fill="#e2574c" d="M3 4h10v8H3z"/><path fill="#8a5a3c" d="M3 3h10v1H3zM3 12h10v1H3zM2 14h3v1H2zM11 14h3v1h-3zM4 13h1v1H4zM11 13h1v1h-1z"/><path fill="#fffbe0" d="M6 5h4v1h1v4h-1v1H6v-1H5V6h1z"/><path fill="#e8c48a" d="M1 1h1v1h1v1H2V2H1zM14 1h1v1h-1v1h-1V2h1z"/>',
     cafe: '<path fill="#fffbe0" d="M3 7h8v5h-1v1H4v-1H3zM11 8h2v3h-2v-1h1V9h-1z"/><path fill="#8a5a3c" d="M4 7h6v1H4z"/><path fill="#b9c4d6" d="M2 14h10v1H2zM5 3h1v2H5zM8 2h1v3H8z"/>',
     library: '<path fill="#fffbe0" d="M2 4h5v8H2zM9 4h5v8H9z"/><path fill="#8a5a3c" d="M1 5h1v8h12V5h1v9H1zM7 5h2v8H7z"/><path fill="#8d99a5" d="M3 6h3v1H3zM3 8h3v1H3zM10 6h3v1h-3zM10 8h3v1h-3z"/>',
     rain: '<path fill="#b9c4d6" d="M5 2h5v1h2v1h2v3H2V5h1V4h2z"/><path fill="#6fa8e0" d="M3 9h1v2H3zM7 9h1v2H7zM11 9h1v2h-1zM5 12h1v2H5zM9 12h1v2H9z"/>',
