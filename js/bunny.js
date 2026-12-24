@@ -444,11 +444,14 @@
   }
 
   /* ---------- 街道：每一課一間店，小兔會走到你選的那間 ---------- */
-  const U = 4, H = 46, G = 38;  // 一格 4px、畫布高 46 格、地面在第 38 格
-  function street(canvas, shops) {
-    const sky = document.createElement("canvas"), back = document.createElement("canvas");
-    let c;
-    let W = 0, night = false, at = 0, x = 0, dir = 1, step = 0, raf = 0, last = 0, danceEnd = 0;
+  const H = 46, G = 38, LOT = 44;  // 畫布高 46 格、地面在第 38 格、每間店佔 44 格寬
+  function street(box, shops) {
+    const sky = document.createElement("canvas"), back = document.createElement("canvas"), all = document.createElement("canvas");
+    const W = shops.length * LOT, c = size(all, W, H);
+    // 整條街先畫在看不見的 all，再分給每一站自己的小畫布；一整張太寬時，有些手機會畫不出後半段
+    const views = shops.map(() => { const v = document.createElement("canvas"); v.className = "view"; v.setAttribute("aria-hidden", "true"); size(v, LOT, H); return v; });
+    const share = () => views.forEach((v, i) => v.getContext("2d").drawImage(all, i * LOT * 2, 0, LOT * 2, H * 2, 0, 0, LOT, H));
+    let night = false, at = 0, x = 0, dir = 1, step = 0, raf = 0, last = 0, danceEnd = 0;
     const target = i => Math.min((i + .5) * W / shops.length + 7, W - 22);  // 站在店門右邊，不擋住店面
 
     function paintBack() {
@@ -487,6 +490,7 @@
     function paint(walking) {
       scene();
       pet(c, Math.round(x), G + 6, step, dir, walking);
+      share();
     }
     function tick(now) {
       if (x === target(at) && now < danceEnd) {
@@ -494,6 +498,7 @@
         scene();
         petals(c, W, 0, G, now);
         pet(c, Math.round(x), G + 6 - m.hop, 0, m.dir, false);
+        share();
         last = now;
         raf = requestAnimationFrame(tick);
         return;
@@ -508,32 +513,25 @@
       paint(true);
       raf = requestAnimationFrame(tick);
     }
-    function layout() {
-      const w = Math.round(canvas.clientWidth / U);
-      if (!w) return;
-      cancelAnimationFrame(raf); raf = 0;
-      W = w; c = size(canvas, W, H);
-      x = target(at); paintBack(); paint(false);
-    }
     // 站著不動時每秒換四格；看不到街道、分頁在背景或開著關卡時就停下來
     let seen = true;
-    new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; }).observe(canvas);
-    setInterval(() => { if (W && !raf && seen && !document.hidden && !calm.matches && !document.querySelector("dialog[open]")) paint(false); }, 250);
-    new ResizeObserver(() => { if (Math.round(canvas.clientWidth / U) !== W) layout(); }).observe(canvas);
+    new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; }).observe(box);
+    setInterval(() => { if (!raf && seen && !document.hidden && !calm.matches && !document.querySelector("dialog[open]")) paint(false); }, 250);
+    paintBack();
     return {
+      views,
       go(i, instant) {
         at = i;
-        if (!W) return;
         if (instant || calm.matches) { cancelAnimationFrame(raf); raf = 0; x = target(i); return paint(false); }
         if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
       },
       dance() {
-        if (!W || calm.matches) return;
+        if (calm.matches) return;
         danceEnd = performance.now() + DANCE;
         if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
       },
-      refresh() { if (W && !raf) paint(false); },  // 換裝後重畫
-      night(on) { night = on; if (W) { paintBack(); paint(false); } }
+      refresh() { if (!raf) paint(false); },  // 換裝後重畫
+      night(on) { night = on; paintBack(); paint(false); }
     };
   }
 

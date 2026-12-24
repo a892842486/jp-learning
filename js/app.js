@@ -273,7 +273,7 @@
     tab = id;
     // 播放列只在有句子可以聽的分頁出現；「開口說」的聲音由關卡自己播
     $("player").hidden = id === "speak";
-    $("play-name").textContent = "播放" + TABS.find(t => t[0] === id)[1];
+    $("play-name").textContent = TABS.find(t => t[0] === id)[1];
     save("jp-tab", id);
     app.querySelectorAll(".pages button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === id));
     app.querySelectorAll(".page").forEach(p => { p.hidden = p.dataset.tab !== id; });
@@ -401,13 +401,12 @@
   $("closet").addEventListener("click", closet.open);
 
   /* ---------- 課程切換（網址 # 後面是課程的 id，上一頁也能用） ---------- */
-  const street = Bunny.street($("street"), lessons.map(l => l.shop));
-  nav.firstElementChild.style.setProperty("--n", lessons.length);
-  lessons.forEach(l => {
+  const street = Bunny.street(nav, lessons.map(l => l.shop));
+  lessons.forEach((l, i) => {
     const a = h("a", "stop");
     a.href = "#" + l.id;
     a.dataset.id = l.id;
-    a.append(h("span", "no", `第 ${stopNo(l)} 站`), h("span", "name", l.title), h("span", "got"));
+    a.append(street.views[i], h("span", "no", `第 ${stopNo(l)} 站`), h("span", "name", l.title), h("span", "got"));
     nav.firstElementChild.append(a);
     drawBag(l);
   });

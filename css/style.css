@@ -103,17 +103,17 @@ button, select {
   position: relative;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  width: max(100%, var(--n) * 176px); /* 每間店至少 176px，放不下就左右滑 */
+  grid-auto-columns: var(--shop); /* 放不下就左右滑 */
+  width: max-content;
+  --shop: 176px;
 }
 
-#street { position: absolute; inset: 0 0 auto; width: 100%; height: 184px; image-rendering: pixelated; }
+.view { display: block; width: var(--shop); height: calc(var(--shop) * 46 / 44); image-rendering: pixelated; }
 
 .stop {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 192px 12px 12px;
   border-bottom: 4px solid transparent;
   color: var(--ink);
   line-height: 1.45;
@@ -125,16 +125,16 @@ button, select {
 .stop:hover .name { color: var(--accent); }
 .stop[aria-current] { border-color: var(--accent); }
 .stop .name { text-wrap: balance; }
+.stop > span { padding: 0 12px; }
 .stop[aria-current] .name { font-weight: 700; }
-.stop .no { color: var(--sub); font-size: .9rem; }
+.stop .no { margin-top: 8px; color: var(--sub); font-size: .9rem; }
 
 .stop .got {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  margin-top: auto;
-  padding-top: 4px;
+  margin: auto 0 12px;
   color: var(--sub);
   font-size: .95rem;
 }
@@ -467,34 +467,69 @@ body:has(.player[hidden]) { padding-bottom: 60px; }
   color: var(--ink);
 }
 
-/* ===== 手機 ===== */
+/* ===== 手機：字小一號、間距收緊，播放列只佔一行 ===== */
 @media (max-width: 600px) {
-  h1 { font-size: 1.3rem; }
+  body { padding-bottom: 110px; font-size: 1rem; line-height: 1.6; }
+  .wide { display: none; }
 
-  .streak { grid-template-columns: 1fr; gap: 14px; padding: 14px; }
-  #streak { padding: 0; }
+  .top { padding-top: 10px; }
+  h1 { font-size: 1.15rem; }
+  h1 small { display: none; }
+  h3 { margin: 22px 0 8px; font-size: 1.02rem; }
+  .top-tools .ghost { min-height: 40px; padding: 0 12px; font-size: .88rem; }
+
+  .street-box { margin-top: 8px; }
+  .street-in { --shop: 132px; }
+  .stop > span { padding: 0 6px; }
+  .stop .no { margin-top: 4px; font-size: .8rem; }
+  .stop .name { font-size: .95rem; }
+  .stop .got { margin-bottom: 6px; font-size: .85rem; }
+  .got svg { width: 14px; height: 14px; }
+
+  .streak { grid-template-columns: 1fr; gap: 8px; margin-top: 8px; padding: 10px 12px; }
+  #streak { gap: 6px; padding: 0; }
   .streak-head { flex-wrap: wrap; }
   .streak-main { gap: 8px; }
-  .streak-main .face { width: 44px; height: 44px; }
+  .streak-main .face { width: 36px; height: 36px; }
+  .streak-main strong { font-size: 1.1rem; }
+  .streak-main .sub { font-size: .88rem; }
   .tickets { gap: 4px; }
   .ticket { width: 45px; height: 27px; }
-  .closet-open canvas { width: 58px; height: 56px; }
-  .tabs button { padding: 4px 2px; }
+  .week .face { width: 22px; height: 22px; }
+  .week li { font-size: .75rem; line-height: 1.35; }
+  .closet-open { gap: 10px; padding: 3px 12px; }
+  .closet-open > span { display: flex; flex: 1; align-items: center; justify-content: space-between; }
+  .closet-open canvas { width: 41px; height: 40px; }
+  .closet-open strong { font-size: 1rem; }
+  .closet-open .wallet { font-size: .9rem; }
+
+  .scene { margin-top: 16px; }
+  .scene h2 { font-size: 1.25rem; }
+  .tabs button { min-height: 40px; padding: 2px; font-size: .95rem; }
+  .say { font-size: 1.1rem; }
+  .chat .say { font-size: 1.05rem; }
+  .chat .zh { font-size: .88rem; }
+  .level { min-height: 0; padding: 8px 12px; }
 
   .stage { width: 100%; height: 100dvh; border: 0; border-radius: 0; }
 
-  .scene { margin-top: 22px; }
-  .scene h2 { font-size: 1.45rem; }
-  .say { font-size: 1.2rem; }
-
-  .player { padding-left: 10px; padding-right: 10px; }
-  .player-row { gap: 6px; flex-wrap: wrap; }
-  .switches { width: 100%; justify-content: center; margin: 0; }
-  .player button { padding: 0 11px; font-size: .98rem; gap: 4px; }
-  .player svg { width: 16px; height: 16px; }
+  .player { padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+  #trail { display: none; } /* 句子多時小花會擠成一團，手機只留進度文字 */
+  .status { font-size: .85rem; line-height: 1.3; }
+  .status:not(:empty) { margin-bottom: 4px; }
+  .player-row { gap: 6px; }
+  .player button { flex: 1; min-width: 0; min-height: 40px; padding: 0 8px; font-size: .92rem; white-space: nowrap; }
+  .player svg { width: 15px; height: 15px; }
+  .go, .halt { gap: 4px; }
+  .switches { gap: 10px; margin: 0; font-size: .9rem; }
+  .switches label { gap: 4px; min-height: 40px; }
+  .switches input { width: 18px; height: 18px; }
   .speed span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-  .speed select { padding: 0 2px; font-size: 1rem; }
+  .speed select { min-height: 40px; padding: 0 2px; font-size: .9rem; }
 }
+
+/* 手指直接滑就好，不用箭頭擋住街景 */
+@media (hover: none) { .arrow { display: none; } }
 
 @media (max-width: 374px) {
   .streak-main .face { width: 34px; height: 34px; }
