@@ -25,6 +25,7 @@
 - `css/style.css`：樣式，顏色與字體集中在最上面
 - `js/app.js`：播放與畫面程式
 - `js/bunny.js`：動物、衣服與街道的像素畫（KINDS 是動物、LOOKS 是衣服和帽子）
+- `js/rooms.js`：每間店的店內、櫃檯和店員
 - `js/festival.js`：祭典裝飾，要改幾次升級就改最上面的 STEPS
 - `js/decor.js`：祭典佈置的畫面
 - `js/closet.js`：衣櫃的品項與價格

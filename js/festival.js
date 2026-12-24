@@ -459,6 +459,7 @@
   }
 
   window.Festival = {
+    art, word, tall: name => ART[name].length / 2,  // 店內也用同一套圖案
     STEPS,
     fire: true,  // 要不要放煙火，在「夏日祭典」裡切換
     // 衣櫃旁邊按鈕上的大燈籠

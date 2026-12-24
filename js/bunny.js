@@ -589,24 +589,10 @@
     };
   }
 
-  /* ---------- 角色扮演的櫃檯：店員柴犬在左，小兔在右 ---------- */
-  const ROOMS = {
-    hotel: ["#ddd3c4", "#8f2f3b"], izakaya: ["#d2b592", "#c9332e"], shopping: ["#e0dcd0", "#d3372f"], clinic: ["#d6e2dc", "#3f8f78"],
-    airport: ["#d5dfe4", "#2f5f9a"], cafe: ["#ddd0b8", "#2f5a48"], taxi: ["#d5dbd8", "#33507e"], station: ["#dfd2c0", "#2f7a45"],
-    konbini: ["#cddacf", "#4f9d78"], bento: ["#d3dfd8", "#3f9d5f"], super: ["#d6dac0", "#5d9a68"],
-    sozai: ["#e3cfae", "#c9332e"], gyudon: ["#d3bea7", "#e58a3c"]
-  };
-  function shiba(c, x, y, up, open, apron) {
-    const s = "#d99a5b", w = "#fff3e0", k = "#45364c"; y -= up;
-    r(c, x + 1, y - 27, 4, 5, s); r(c, x + 11, y - 27, 4, 5, s); r(c, x + 2, y - 25, 2, 3, "#8a5a44"); r(c, x + 12, y - 25, 2, 3, "#8a5a44");
-    r(c, x, y - 23, 16, 12, s); r(c, x + 3, y - 17, 10, 6, w); r(c, x + 3, y - 21, 2, 1, w); r(c, x + 11, y - 21, 2, 1, w);
-    r(c, x + 4, y - 19, 2, 2, k); r(c, x + 10, y - 19, 2, 2, k); r(c, x + 7, y - 16, 2, 1, k);
-    if (open) r(c, x + 7, y - 14, 2, 2, "#c9564a"); else r(c, x + 6, y - 14, 4, 1, k);
-    r(c, x + 1, y - 11, 14, 14, w); r(c, x + 3, y - 11, 10, 14, apron); r(c, x + 5, y - 7, 6, 3, w);
-  }
+  /* ---------- 角色扮演的櫃檯：店員在左，小兔在右（每間店的店內在 rooms.js） ---------- */
   function counter(canvas, shop, stage = 0) {
     const W = 200, CH = 52, c = size(canvas, W, CH);
-    const [wall, main] = ROOMS[shop] || ["#eadfc6", "#7a5a72"];
+    const d = (x, y, w, h, col) => r(c, x, y, w, h, col);
     let talking = false, thinking = false, hopUntil = 0, danceEnd = 0, raf = 0, drawn = "";
     function paint(now) {
       const beat = Math.floor(now / 160) % 2, hop = now < hopUntil && !calm.matches ? Math.round(Math.abs(Math.sin(now / 130)) * 6) : 0;
@@ -616,20 +602,14 @@
       const key = party ? now : [bark, hop, dots, deco ? t : 0].join();
       if (key !== drawn) {
         drawn = key;
-        r(c, 0, 0, W, CH, wall); r(c, 0, 0, W, 5, main); r(c, 0, 5, W, 1, "rgba(0,0,0,.12)");
-        for (let i = 0; i < 13; i++) r(c, i * 16, 5, 8, 4, main);
-        [16, 28].forEach((y, k) => { // 架上的商品
-          r(c, 4, y + 8, 44, 2, "#a87b52"); r(c, 152, y + 8, 44, 2, "#a87b52");
-          for (let i = 0; i < 7; i++) { const col = ["#d0584a", "#4f9d78", "#6a86c4", "#f0a35c", "#e79bb0"][(i + k * 2) % 5]; [[6 + i * 6, 5 + i % 2], [154 + i * 6, 6 - i % 2]].forEach(([x, t]) => { r(c, x, y + 8 - t, 4, t, col); r(c, x, y + 8 - t, .5, t, "rgba(255,255,255,.45)"); r(c, x + 1, y + 8 - t, 2, .5, "#fffdf6"); r(c, x + .5, y + 5.5, 3, 1.5, "#fffdf6"); r(c, x + 1, y + 6, 1.5, .5, col); r(c, x + 1, y + 8.5, 2, 1, "#fff3b8"); }); }
-        });
-        r(c, 0, 47, W, 5, "#d9c7a0");
-        if (deco) Festival.room((x, y, w, h, col) => r(c, x, y, w, h, col), shop, stage, t);
-        shiba(c, 74, 41, party ? 5 - Math.round(m.hop / 1.5) : bark && !calm.matches ? 1 : 0, bark || party, main);
-        r(c, 62, 37, 42, 11, "#a87b52"); r(c, 60, 35, 46, 3, "#c79a6a"); for (let i = 1; i < 6; i++) r(c, 62 + i * 7, 38, .5, 10, "#8a6046"); r(c, 95, 29, 8, 6, "#5a6276"); r(c, 96, 30, 6, 3, "#d3eef0"); r(c, 97, 31, 3, .5, "#5a6276"); r(c, 64, 33, 7, 2, "#d3dce4"); r(c, 65, 33.5, 5, .5, "#8d99a5"); r(c, 73, 32, 3, 3, "#d0584a"); r(c, 73.5, 30.5, 2, 1.5, "#6fa35c");
+        Rooms.back(d, shop);
+        if (deco) Festival.room(d, shop, stage, t);
+        Rooms.clerk(d, shop, 74, 41, party ? 5 - Math.round(m.hop / 1.5) : bark && !calm.matches ? 1 : 0, bark || party);
+        Rooms.front(d, shop);
         pet(c, 116, 49 - (party ? m.hop : hop), 0, party ? m.dir : -1, false);
         if (party) petals(c, W, 6, 47, now);
-        if (talking) { r(c, 92, 12, 12, 8, "#fffdf6"); r(c, 90, 18, 3, 2, "#fffdf6"); r(c, 95, 15, 2, 2, "#6a5689"); r(c, 99, 15, 2, 2, "#6a5689"); }
-        if (dots) { r(c, 134, 18, 15, 8, "#fffdf6"); r(c, 132, 25, 3, 2, "#fffdf6"); for (let i = 0; i < dots; i++) r(c, 136 + i * 4, 21, 2, 2, "#6a5689"); }
+        if (talking) { r(c, 91.5, 11.5, 13, 9, "#6a5689"); r(c, 89.5, 17.5, 4, 3, "#6a5689"); r(c, 92, 12, 12, 8, "#fffdf6"); r(c, 90, 18, 3, 2, "#fffdf6"); r(c, 95, 15, 2, 2, "#6a5689"); r(c, 99, 15, 2, 2, "#6a5689"); }
+        if (dots) { r(c, 133.5, 17.5, 16, 9, "#6a5689"); r(c, 131.5, 24.5, 4, 3, "#6a5689"); r(c, 134, 18, 15, 8, "#fffdf6"); r(c, 132, 25, 3, 2, "#fffdf6"); for (let i = 0; i < dots; i++) r(c, 136 + i * 4, 21, 2, 2, "#6a5689"); }
       }
       raf = requestAnimationFrame(paint);
     }
@@ -644,5 +624,5 @@
 
   const HANAMARU = '<svg class="hanamaru" viewBox="0 0 40 40" role="img" aria-label="花丸" fill="none" stroke="#d0493a" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="20" r="17.5" fill="#fffdf6" stroke="none"/><path d="M20 20c2-3 6 0 4 4s-10 3-10-4 9-11 14-5 2 15-7 15"/><path d="M12 10a5 5 0 0 1 8-3 5 5 0 0 1 9 2 5 5 0 0 1 5 8 5 5 0 0 1-1 9 5 5 0 0 1-7 6 5 5 0 0 1-10 1 5 5 0 0 1-8-5 5 5 0 0 1-2-9 5 5 0 0 1 6-9z"/></svg>';
 
-  window.Bunny = { dress(look) { wear = look; }, onStep(f) { stepSound = f; }, name: () => kindOf(wear).name, portrait, street, shop, trail, counter, face, ticket, HANAMARU };
+  window.Bunny = { write, dress(look) { wear = look; }, onStep(f) { stepSound = f; }, name: () => kindOf(wear).name, portrait, street, shop, trail, counter, face, ticket, HANAMARU };
 })();
