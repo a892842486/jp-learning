@@ -10,36 +10,36 @@ window.tapOutside = function (dialog, onClose) {
 window.Closet = function ({ h, load, save, earned, carrot, sound, onChange }) {
   // 想加新衣服：這裡加一行（代號、名字、幾根紅蘿蔔），再到 bunny.js 的 LOOKS 畫出來
   const SHELF = [
-    { kind: "animal", name: "動物", items: [["rabbit", "兔兔", 0], ["cat", "貓貓", 10], ["fox", "狐狐", 10], ["bear", "熊熊", 10]] },
-    { kind: "fur", name: "毛色", items: [["cream", "原本的", 0], ["snow", "雪白", 5], ["cocoa", "可可", 5], ["mist", "灰藍", 5], ["peach", "蜜桃粉", 5], ["sesame", "黑芝麻", 5]] },
+    { kind: "animal", name: "動物", items: [["rabbit", "兔兔", 0], ["cat", "貓貓", 5], ["fox", "狐狐", 5], ["bear", "熊熊", 5]] },
+    { kind: "fur", name: "毛色", items: [["cream", "原本的", 0], ["snow", "雪白", 3], ["cocoa", "可可", 3], ["mist", "灰藍", 3], ["peach", "蜜桃粉", 3], ["sesame", "黑芝麻", 3]] },
     // 套裝：前面是衣服、後面是帽子。每兩套是一對，會左右並排
     { name: "套裝", sets: [
-      ["勇者", ["hero", "勇者披風", 15], ["circlet", "勇者頭環", 10]],
-      ["魔王", ["demon", "魔王斗篷", 15], ["horns", "魔王大角", 10]],
-      ["騎士", ["knight", "騎士盔甲", 15], ["helmet", "騎士頭盔", 10]],
-      ["魔女", ["witch", "魔女袍", 10], ["hat", "魔女帽", 10]],
-      ["天使", ["angel", "天使白袍", 10], ["halo", "天使光環", 5]],
-      ["惡魔", ["devil", "惡魔禮服", 10], ["imp", "惡魔小角", 5]],
-      ["武士", ["samurai", "武士鎧甲", 15], ["kabuto", "武士頭盔", 10]],
-      ["忍者", ["ninja", "忍者裝束", 15], ["hood", "忍者頭巾", 10]],
-      ["女僕", ["maid", "女僕裝", 10], ["frill", "女僕髮帶", 5]],
-      ["執事", ["butler", "執事裝", 10], ["monocle", "禮帽單眼鏡", 5]],
-      ["紅色振袖", ["furisode", "紅色振袖", 15], ["kanzashi", "垂墜髮簪", 5]],
-      ["黑紋付袴", ["hakama", "黑紋付袴", 15], ["kasa", "旅人斗笠", 5]],
-      ["櫻花和服", ["kimono", "櫻花和服", 15], ["sakura", "櫻花髮夾", 5]],
-      ["夏日祭典", ["yukata", "金魚浴衣", 15], ["kitsune", "狐狸面具", 5]],
-      ["韓服小姐", ["hanbok", "彩袖韓服", 15], ["jokduri", "韓式花冠", 10]],
-      ["韓服書生", ["dopo", "書生長袍", 15], ["gat", "書生黑笠", 10]],
-      ["歌德蘿莉", ["goth", "歌德蘿莉", 15], ["bonnet", "蕾絲髮帶", 10]],
-      ["地雷系", ["jirai", "地雷系", 10], ["ribbons", "黑粉雙結", 5]],
-      ["水手", ["sailor", "水手服", 10], ["marine", "水手帽", 5]],
-      ["海盜", ["pirate", "海盜外套", 10], ["tricorne", "海盜帽", 10]],
-      ["聖誕", ["scarf", "紅圍巾", 5], ["santa", "聖誕帽", 10]],
-      ["萬聖節", ["pumpkin", "南瓜裝", 5], ["stem", "南瓜帽", 10]],
-      ["泡湯", ["towel", "泡湯浴巾", 5], ["onsen", "泡湯毛巾", 5]],
-      ["晚安", ["pajama", "月亮睡衣", 5], ["nightcap", "睡帽", 5]]] },
-    { kind: "body", name: "單件衣服", items: [["drape", "披著浴巾", 5], ["bib", "格子領巾", 5], ["duck", "小鴨泳圈", 5], ["hoodie", "連帽上衣", 5], ["randoseru", "紅色書包", 10], ["apron", "店員圍裙", 10]] },
-    { kind: "head", name: "單件頭飾", items: [["bow", "蝴蝶結", 5], ["glasses", "讀書眼鏡", 5], ["shades", "墨鏡", 5], ["leaf", "狸貓葉子", 5], ["chick", "小雞", 5], ["wreath", "花圈", 5], ["phones", "耳機", 10], ["beanie", "毛線帽", 10], ["straw", "草帽", 10], ["beret", "貝雷帽", 10], ["crown", "小皇冠", 15]] }
+      ["勇者", ["hero", "勇者披風", 8], ["circlet", "勇者頭環", 5]],
+      ["魔王", ["demon", "魔王斗篷", 8], ["horns", "魔王大角", 5]],
+      ["騎士", ["knight", "騎士盔甲", 8], ["helmet", "騎士頭盔", 5]],
+      ["魔女", ["witch", "魔女袍", 5], ["hat", "魔女帽", 5]],
+      ["天使", ["angel", "天使白袍", 5], ["halo", "天使光環", 3]],
+      ["惡魔", ["devil", "惡魔禮服", 5], ["imp", "惡魔小角", 3]],
+      ["武士", ["samurai", "武士鎧甲", 8], ["kabuto", "武士頭盔", 5]],
+      ["忍者", ["ninja", "忍者裝束", 8], ["hood", "忍者頭巾", 5]],
+      ["女僕", ["maid", "女僕裝", 5], ["frill", "女僕髮帶", 3]],
+      ["執事", ["butler", "執事裝", 5], ["monocle", "禮帽單眼鏡", 3]],
+      ["紅色振袖", ["furisode", "紅色振袖", 8], ["kanzashi", "垂墜髮簪", 3]],
+      ["黑紋付袴", ["hakama", "黑紋付袴", 8], ["kasa", "旅人斗笠", 3]],
+      ["櫻花和服", ["kimono", "櫻花和服", 8], ["sakura", "櫻花髮夾", 3]],
+      ["夏日祭典", ["yukata", "金魚浴衣", 8], ["kitsune", "狐狸面具", 3]],
+      ["韓服小姐", ["hanbok", "彩袖韓服", 8], ["jokduri", "韓式花冠", 5]],
+      ["韓服書生", ["dopo", "書生長袍", 8], ["gat", "書生黑笠", 5]],
+      ["歌德蘿莉", ["goth", "歌德蘿莉", 8], ["bonnet", "蕾絲髮帶", 5]],
+      ["地雷系", ["jirai", "地雷系", 5], ["ribbons", "黑粉雙結", 3]],
+      ["水手", ["sailor", "水手服", 5], ["marine", "水手帽", 3]],
+      ["海盜", ["pirate", "海盜外套", 5], ["tricorne", "海盜帽", 5]],
+      ["聖誕", ["scarf", "紅圍巾", 3], ["santa", "聖誕帽", 5]],
+      ["萬聖節", ["pumpkin", "南瓜裝", 3], ["stem", "南瓜帽", 5]],
+      ["泡湯", ["towel", "泡湯浴巾", 3], ["onsen", "泡湯毛巾", 3]],
+      ["晚安", ["pajama", "月亮睡衣", 3], ["nightcap", "睡帽", 3]]] },
+    { kind: "body", name: "單件衣服", items: [["drape", "披著浴巾", 3], ["bib", "格子領巾", 3], ["duck", "小鴨泳圈", 3], ["hoodie", "連帽上衣", 3], ["randoseru", "紅色書包", 5], ["apron", "店員圍裙", 5]] },
+    { kind: "head", name: "單件頭飾", items: [["bow", "蝴蝶結", 3], ["glasses", "讀書眼鏡", 3], ["shades", "墨鏡", 3], ["leaf", "狸貓葉子", 3], ["chick", "小雞", 3], ["wreath", "花圈", 3], ["phones", "耳機", 5], ["beanie", "毛線帽", 5], ["straw", "草帽", 5], ["beret", "貝雷帽", 5], ["crown", "小皇冠", 8]] }
   ];
   const TABS = [["套裝", 2, 3], ["單件", 3, 5], ["動物和毛色", 0, 2]];  // 分頁名稱，放 SHELF 的第幾類到第幾類
   const ALWAYS = ["animal", "fur"];  // 這兩類不能脫掉，只能換
@@ -50,6 +50,9 @@ window.Closet = function ({ h, load, save, earned, carrot, sound, onChange }) {
   if (!state.wear.animal) state.wear.animal = "rabbit";
   if (!state.owned.includes("rabbit")) state.owned.push("rabbit");
   const store = () => save("jp-closet", JSON.stringify(state));
+  // 降價後，以前用比較貴的價格換的，差額退回來
+  const PRICE = Object.fromEntries(SHELF.flatMap(k => k.sets ? k.sets.flatMap(([, ...pair]) => pair) : k.items).map(([id, , price]) => [id, price]));
+  state.spent = Math.min(state.spent, state.owned.reduce((sum, id) => sum + (PRICE[id] || 0), 0));
   const wallet = () => Math.max(0, earned() - state.spent);
   Bunny.dress(state.wear);
 
@@ -141,7 +144,7 @@ window.Closet = function ({ h, load, save, earned, carrot, sound, onChange }) {
     const foot = h("div", "stage-foot closet-foot"), need = picked.filter(x => !state.owned.includes(x.id));
     if (need.length) {
       const price = need.reduce((n, x) => n + x.price, 0), short = price - wallet(), what = need.length > 1 ? "整套" : need[0].label;
-      const buy = h("button", "big main own-sound", short > 0 ? `再說出 ${short} 句就能換${what}` : `用 ${price} 根換${what}`);
+      const buy = h("button", "big main own-sound", short > 0 ? `再撿 ${short} 根就能換${what}` : `用 ${price} 根換${what}`);
       buy.type = "button";
       buy.disabled = short > 0;
       buy.addEventListener("click", () => {

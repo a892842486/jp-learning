@@ -155,13 +155,13 @@
   let wear = { fur: "cream" };  // 現在穿的：fur 毛色、head 頭上、body 身上
 
   // 兔兔和作品集網站同一隻：x 是左緣，y 是腳的高度
-  function pet(c, x, y, step, dir, walking, look = wear) {
+  function pet(c, x, y, step, dir, walking, look = wear, shadow = true) {
     const hop = walking ? Math.round(Math.abs(Math.sin(step)) * 3) : 0;
     const f = walking ? Math.round(Math.sin(step) * 2) : 0, top = y - hop;
     const b = (ox, oy, w, h, col) => r(c, dir > 0 ? x + ox : x + 15 - ox - w, top + oy, w, h, col);
     const q = (ox, oy, w, h, col) => b(ox / 2, oy / 2, w / 2, h / 2, col);
     const kind = kindOf(look), fur = furOf(look), { s, b: belly } = fur;
-    r(c, x - 1, y, 17, 1, "rgba(20,40,40,.25)");
+    if (shadow) r(c, x - 1, y, 17, 1, "rgba(20,40,40,.25)");
     kind.ears(b, fur, hop > 1);
     b(0, -14, 15, 13, s);
     if (kind.low) { b(6, -7, 9, 5, belly); b(2, -4, 5, 2, belly); }
@@ -198,6 +198,29 @@
   }
 
   // 花瓣飄落，跳舞時用
+  // 把一張圖塗成單色的剪影，往四周偏移畫出來就是外框
+  function edge(c, from, tint, col, x, y, spread) {
+    const w = from.width, h = from.height;
+    if (tint.width !== w || tint.height !== h) { tint.width = w; tint.height = h; }
+    const g = tint.getContext("2d");
+    g.globalCompositeOperation = "copy"; g.drawImage(from, 0, 0);
+    g.globalCompositeOperation = "source-in"; g.fillStyle = col; g.fillRect(0, 0, w, h);
+    spread.forEach(([ox, oy]) => c.drawImage(tint, x + ox, y + oy, w / 2, h / 2));
+  }
+  const THIN = [[-.5, 0], [.5, 0], [0, -.5], [0, .5]];
+  const WIDE = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -.5], [1, -.5], [-1, .5], [1, .5], [-.5, -1], [.5, -1], [-.5, 1], [.5, 1]];
+  const cut = document.createElement("canvas"), cutC = size(cut, 40, 52), tint = document.createElement("canvas");
+  // 街上的小兔：外面多一圈深色細線和白邊，像貼紙一樣，背景再熱鬧也看得到。小兔本身不變
+  function sticker(c, x, y, step, dir, walking) {
+    cutC.clearRect(0, 0, 40, 52);
+    pet(cutC, 12, 48, step, dir, walking, wear, false);
+    r(c, x - 1, y, 17, 1, "rgba(20,40,40,.35)");
+    edge(c, cut, tint, "#fffdf6", x - 12, y - 48, WIDE);
+    edge(c, cut, tint, "#45364c", x - 12, y - 48, THIN);
+    c.drawImage(cut, x - 12, y - 48, 40, 52);
+  }
+  // 有攤位的店：店面蓋一層薄薄的天色退到後面，攤位和燈籠才會跳出來
+  const VEIL = { day: "rgba(203,220,222,.42)", night: "rgba(22,30,62,.4)" }, LINE = { day: "rgba(69,54,76,.5)", night: "rgba(14,18,40,.75)" };
   function petals(c, W, top, bottom, now) {
     for (let i = 0; i < W / 9; i++) {
       const y = top + ((now * (.012 + i % 4 * .004) + i * 23) % (bottom - top));
@@ -451,7 +474,8 @@
     // 整條街先畫在看不見的 all，再分給每一站自己的小畫布；一整張太寬時，有些手機會畫不出後半段
     const views = shops.map(() => { const v = document.createElement("canvas"); v.className = "view"; v.setAttribute("aria-hidden", "true"); size(v, LOT, H); return v; });
     const share = () => views.forEach((v, i) => v.getContext("2d").drawImage(all, i * LOT * 2, 0, LOT * 2, H * 2, 0, 0, LOT, H));
-    const deco = document.createElement("canvas"), decoC = size(deco, W, H);
+    const deco = document.createElement("canvas"), decoC = size(deco, W, H), decoTint = document.createElement("canvas");
+    const front = document.createElement("canvas"), rowC = size(front, W, H);  // 店面這一層
     let stages = [], decoKey = "";  // 每一站的祭典階段 0～3，裝飾畫在 js/festival.js
     let night = false, at = 0, x = 0, dir = 1, step = 0, raf = 0, last = 0, danceEnd = 0;
     // 站在店門右邊，不擋住店面；有攤位的第二階段起再往右一點
@@ -484,11 +508,22 @@
         const x = (i * 83 + 12 + t * .125) % (W + 24) - 20, y = 3 + i % 2 * 4;
         r(c, x, y, 14, 1.5, cloud); r(c, x + 3, y - 1, 7, 1, cloud); r(c, x + 5, y + 1.5, 11, .5, cloud);
       }
-      c.drawImage(back, 0, 0, W, H);
+      const mood = night ? "night" : "day";
+      rowC.globalCompositeOperation = "copy";
+      rowC.drawImage(back, 0, 0, W, H);
+      rowC.globalCompositeOperation = "source-over";
       shops.forEach((s, i) => {
         const x = Math.round((i + .5) * W / shops.length) - 18;
-        if (LIVE[s]) LIVE[s]((ox, oy, w, h, col) => r(c, x + ox, G + oy, w, h, col), t);
+        if (LIVE[s]) LIVE[s]((ox, oy, w, h, col) => r(rowC, x + ox, G + oy, w, h, col), t);
       });
+      // 只蓋在店面上，不蓋天空；隔壁還沒有攤位時，中間的樹也不蓋
+      rowC.globalCompositeOperation = "source-atop";
+      stages.forEach((n, i) => {
+        if (n < 2) return;
+        const a = stages[i - 1] < 2 ? 1 : 0, b = stages[i + 1] < 2 ? 1 : 0;
+        r(rowC, i * LOT + a, 0, LOT - a - b, G, VEIL[mood]);
+      });
+      c.drawImage(front, 0, 0, W, H);
       if (!window.Festival || !stages.some(Boolean)) return;
       // 祭典裝飾格子多，每秒只重畫四次，兔兔走路時直接貼上次的
       const now = [t, night, stages].join();
@@ -500,11 +535,12 @@
           if (stages[i]) Festival.draw((ox, oy, w, h, col) => r(decoC, x + ox, G + oy, w, h, col), s, stages[i], t, night);
         });
       }
+      edge(c, deco, decoTint, LINE[mood], 0, 0, THIN);
       c.drawImage(deco, 0, 0, W, H);
     }
     function paint(walking) {
       scene();
-      pet(c, Math.round(x), G + 6, step, dir, walking);
+      sticker(c, Math.round(x), G + 6, step, dir, walking);
       share();
     }
     function tick(now) {
@@ -512,7 +548,7 @@
         const m = move(now);
         scene();
         petals(c, W, 0, G, now);
-        pet(c, Math.round(x), G + 6 - m.hop, 0, m.dir, false);
+        sticker(c, Math.round(x), G + 6 - m.hop, 0, m.dir, false);
         share();
         last = now;
         raf = requestAnimationFrame(tick);
@@ -558,7 +594,9 @@
     r(c, 0, G - 7, LOT, 7, p.hill); r(c, 0, G, LOT, H - G, p.road); r(c, 0, G, LOT, 1, p.curb);
     (SHOPS[s] || SHOPS.house)(d, p);
     if (LIVE[s]) LIVE[s](d, 0);
-    if (stage) Festival.draw(d, s, stage, 0, night);
+    if (!stage) return;
+    if (stage >= 2) r(c, 1, G - 34, 42, 34, VEIL[night ? "night" : "day"]);
+    Festival.draw(d, s, stage, 0, night);
   }
 
   /* ---------- 播放列上的小路：一句一朵小花，小兔走到哪就唸到哪 ---------- */
