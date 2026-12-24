@@ -140,6 +140,13 @@ button, select {
 }
 
 .got svg { width: 16px; height: 16px; }
+.got .sprout { width: 48px; height: 48px; }
+
+/* 關卡裡這一輪撿到的紅蘿蔔 */
+.bag { position: relative; display: inline-flex; align-items: center; gap: 5px; margin-right: 6px; font-weight: 700; }
+.bag svg { width: 18px; height: 18px; }
+.plus { position: absolute; right: 0; bottom: 100%; color: var(--accent); font-style: normal; opacity: 0; animation: plus .9s ease-out; }
+@keyframes plus { from { opacity: 1; translate: 0 14px; } 70% { opacity: 1; } to { opacity: 0; translate: 0 -4px; } }
 
 /* ===== 兔兔連勝 ===== */
 /* 左邊是連勝（上：天數和午睡券，下：這一週），右邊是衣櫃 */
@@ -484,7 +491,7 @@ body:has(.player[hidden]) { padding-bottom: 60px; }
   .stop .no { margin-top: 4px; font-size: .8rem; }
   .stop .name { font-size: .95rem; }
   .stop .got { margin-bottom: 6px; font-size: .85rem; }
-  .got svg { width: 14px; height: 14px; }
+  .got .sprout { width: 32px; height: 32px; }
 
   .streak { grid-template-columns: 1fr; gap: 8px; margin-top: 8px; padding: 10px 12px; }
   #streak { gap: 6px; padding: 0; }
@@ -537,5 +544,5 @@ body:has(.player[hidden]) { padding-bottom: 60px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  * { transition: none !important; animation: none !important; }
 }

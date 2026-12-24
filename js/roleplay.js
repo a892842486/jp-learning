@@ -1,5 +1,7 @@
 // 角色扮演：對方用語音問，你先開口，再對答案。app.js 會把共用的工具傳進來。
-window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onChange, onCheckin, onLeave }) {
+window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, carrot, onChange, onCheckin, onLeave }) {
+  const TIMES = 3;     // 同一關建議練幾次，練滿才推薦下一關
+  const DOUBLE = 2;    // 同一關第二次起，每句拿幾根紅蘿蔔（第一次是 1 根）
   const SLOW = 30000;  // 超過 30 秒多半是離開了，不列入平均
 
   /* ---------- 紀錄：said 是每一句，runs 是每一關 ---------- */
@@ -9,9 +11,10 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
   data.runs = data.runs || {};
   // 紅蘿蔔總數；舊紀錄沒有這一欄，就從已經說出來的句子算起
   if (!data.total) data.total = Object.values(data.said).filter(s => s.ok).length;
+  Object.values(data.said).forEach(s => { if (s.ok && !s.n) s.n = 1; });  // n 是這一句說過幾次
   const store = () => save("jp-roleplay", JSON.stringify(data));
 
-  /* ---------- 日期：紅蘿蔔每天半夜 12 點刷新，花丸過幾天會淡掉 ---------- */
+  /* ---------- 日期：花丸過幾天會淡掉 ---------- */
   const KEEP = [1, 3, 7, 14, 30];  // 第 1 次拿到花丸保持 1 天，隔天以後再拿到就保持 3 天，依此類推
   const day = t => { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
   const today = () => day(Date.now());
@@ -22,10 +25,18 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
     // 這個功能上線前練過的日子也算
     const days = new Set(Object.values(data.runs).flat().map(r => day(r.at)));
     [...days].filter(d => d <= today()).sort((a, b) => a - b).forEach(d => streak.pick(streak.GOAL, d));
-    data.streak = streak.data;
-    store();
+  } else {
+    // 舊版重新整理後沒把打卡存起來，從練習紀錄把漏掉的日子補回來
+    const said = {};
+    Object.values(data.runs).flat().forEach(r => { const d = day(r.at); said[d] = (said[d] || 0) + r.ok; });
+    Object.keys(said).map(Number).filter(d => d > (streak.data.last ?? -1) && d <= today() && said[d] >= streak.GOAL)
+      .sort((a, b) => a - b).forEach(d => streak.pick(said[d], d));
   }
-  const pickedToday = () => Object.values(data.said).filter(s => s.day === today()).length;
+  data.streak = streak.data;  // 之後打卡都直接改在這份紀錄上
+  store();
+  // 今天說了幾句，同一句重複說也算
+  if (!data.now) data.now = { day: today(), n: Object.values(data.said).filter(s => s.day === today()).length };
+  const pickedToday = () => data.now.day === today() ? data.now.n : 0;
   let party = "";  // 剛叫醒兔兔（woke）或打完卡（done），等關卡結束再慶祝
 
   /* ---------- 關卡：小段練習（對話的小標題）、隨機抽問（drills）、整課一次走完 ---------- */
@@ -62,6 +73,7 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
 
   const runs = level => data.runs[level.id] || [];
   const last = level => runs(level)[runs(level).length - 1];
+  const times = level => { const r = last(level); return r ? r.n || runs(level).length : 0; };  // 練過幾次
 
   // 花丸還剩幾天；0 以下是淡掉了，null 是還沒拿到
   function stamp(level) {
@@ -75,10 +87,10 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
     return all.includes(null) ? null : Math.min(...all);
   }
 
-  // 今天撿到幾根、這一課一共有幾根
-  function carrots(lesson) {
+  // 這一站一共開口說了幾次，重複說同一句也算；街上的小花靠這個長大
+  function spoken(lesson) {
     const keys = [...new Set(levels(lesson).flatMap(l => l.mine.map(d => d.audio)))];
-    return { got: keys.filter(k => data.said[k] && data.said[k].day === today()).length, all: keys.length };
+    return keys.reduce((sum, k) => sum + ((data.said[k] || {}).n || 0), 0);
   }
   const sec = ms => (ms / 1000).toFixed(1) + " 秒";
   function compare(now, before) {
@@ -117,7 +129,7 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
 
   async function open(lesson, level) {
     leave();
-    const before = data.total;
+    const before = data.total, worth = times(level) ? DOUBLE : 1;
     const my = ++run, live = () => my === run;
 
     const top = h("div", "stage-top");
@@ -125,7 +137,10 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
     const count = h("span", "count");
     const name = h("h2", "", level.title);
     close.dataset.sound = "back";
-    top.append(name, count, close);
+    const bag = h("span", "bag");
+    const drawEarned = () => { bag.innerHTML = carrot + `<span>${data.total - before}</span>`; };
+    drawEarned();
+    top.append(name, count, bag, close);
     const canvas = h("canvas");
     canvas.setAttribute("aria-hidden", "true");
     const talk = h("div", "stage-talk"), foot = h("div", "stage-foot");
@@ -191,13 +206,16 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
       if (!live()) return null;
       stopAll();
       if (ok) {
-        if (!old || old.day !== today()) data.total++;
-        const rec = data.said[d.audio] = { ok: true, day: today(), ms: ms < SLOW ? Math.round(ms) : (old && old.ms) || 0 };
+        data.total += worth;
+        data.now = { day: today(), n: pickedToday() + 1 };
+        const rec = data.said[d.audio] = { ok: true, n: ((old && old.n) || 0) + 1, day: today(), ms: ms < SLOW ? Math.round(ms) : (old && old.ms) || 0 };
         if (!rec.ms) delete rec.ms;
         party = streak.pick(pickedToday(), today()) || party;
         store();
         onChange(lesson);
         scene.cheer();
+        drawEarned();
+        bag.append(h("i", "plus", "+" + worth));
       }
       return { d, ok, ms, old: old && old.ms };
     }
@@ -231,7 +249,7 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
     const before = last(level);
     const timed = results.filter(r => r.ok && r.ms < SLOW);
     const avg = timed.length ? timed.reduce((a, r) => a + r.ms, 0) / timed.length : 0;
-    const rec = { ok: results.filter(r => r.ok).length, total: results.length, ms: Math.round(avg), at: Date.now() };
+    const rec = { ok: results.filter(r => r.ok).length, total: results.length, ms: Math.round(avg), at: Date.now(), n: times(level) + 1 };
     data.runs[level.id] = runs(level).concat(rec).slice(-20);
     store();
     onChange(lesson);
@@ -261,7 +279,7 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
     if (perfect) sum.insertAdjacentHTML("afterbegin", Bunny.HANAMARU);
     sum.append(h("p", "", `第一次就說出來：${rec.ok} / ${rec.total} 句` + (before ? `（上次 ${before.ok} 句）` : "")));
     if (avg) sum.append(h("p", "", `平均 ${sec(avg)}` + (before && before.ms ? "，" + compare(avg, before.ms) : "，下次再來就能比較有沒有變快")));
-    if (picked) sum.append(h("p", "sub", `撿到 ${picked} 根紅蘿蔔，可以到兔兔衣櫃換衣服`));
+    if (picked) sum.append(h("p", "", `撿到 ${picked} 根紅蘿蔔` + (rec.n > 1 ? "（重複練習，每句兩根）" : "")));
     const ul = h("ul");
     results.forEach(r => {
       const li = h("li");
@@ -273,10 +291,11 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
     dialog.scrollTop = 0;
     scene.cheer();
 
-    const next = levels(lesson)[level.i + 1];
-    foot.replaceChildren();
-    if (next) foot.append(button("下一關：" + next.title, "main", () => open(lesson, next)));
-    foot.append(button("再玩一次", next ? "plain" : "main", () => open(lesson, level)));
+    // 大按鈕就是建議的下一步：同一關先練滿 TIMES 次，再往下一關。一直按大按鈕就好
+    const next = levels(lesson)[level.i + 1], onward = next && rec.n >= TIMES;
+    const again = button(onward ? "再來一次" : "再來一次，紅蘿蔔兩倍", onward ? "plain" : "main", () => open(lesson, level));
+    foot.replaceChildren(again);
+    if (next) foot[onward ? "prepend" : "append"](button("下一關：" + next.title, onward ? "main" : "plain", () => open(lesson, next)));
     foot.firstElementChild.focus({ preventScroll: true });
   }
 
@@ -290,8 +309,8 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
     const box = h("div", "levels");
     let kind = "", ol;
     const all = levels(lesson);
-    // 下一個該練的：還沒過的第一關，都過了就挑花丸淡掉的
-    const next = all.find(l => stamp(l) === null) || all.find(l => stamp(l) <= 0);
+    // 下一個該練的：還沒練滿或還沒過的第一關，都好了就挑花丸淡掉的
+    const next = all.find(l => stamp(l) === null || times(l) < TIMES) || all.find(l => stamp(l) <= 0);
     all.forEach(l => {
       if (l.kind !== kind) {
         kind = l.kind;
@@ -302,13 +321,13 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
       b.type = "button";
       const text = h("span", "level-text");
       text.append(h("strong", "", l.title.replace("隨機抽問：", "")), h("span", "sub", `你要說 ${l.mine.length} 句` + (r
-        ? `，上次說出 ${r.ok} 句` + (r.ms ? `，平均 ${sec(r.ms)}` : "")
+        ? `，練了 ${times(l)} 次` + (r.ms ? `，平均 ${sec(r.ms)}` : "")
         : "")));
       if (left !== null) text.append(h("span", "sub", left > 0 ? `花丸還能保持 ${left} 天` : "花丸淡掉了，該複習囉"));
       b.append(h("span", "num", String(l.i + 1)), text);
       if (l === next) {
         b.classList.add("up-next");
-        b.append(h("span", "tag", left !== null ? "該複習了" : l.i ? "接著這關" : "從這裡開始"));
+        b.append(h("span", "tag", times(l) >= TIMES ? stamp(l) === null ? "再試一次" : "該複習了" : r ? `再練 ${TIMES - times(l)} 次` : l.i ? "接著這關" : "從這裡開始"));
       }
       if (left !== null) b.insertAdjacentHTML("beforeend", Bunny.HANAMARU);
       b.classList.toggle("faded", left !== null && left <= 0);
@@ -320,7 +339,7 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
   }
 
   return {
-    list, carrots, lessonStamp,
+    list, spoken, lessonStamp,
     totals: () => ({ today: pickedToday(), all: data.total }),
     streak() {
       const v = streak.view(today());

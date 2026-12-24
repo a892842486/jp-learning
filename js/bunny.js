@@ -616,5 +616,23 @@
 
   const HANAMARU = '<svg class="hanamaru" viewBox="0 0 40 40" role="img" aria-label="花丸" fill="none" stroke="#d0493a" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="20" r="17.5" fill="#fffdf6" stroke="none"/><path d="M20 20c2-3 6 0 4 4s-10 3-10-4 9-11 14-5 2 15-7 15"/><path d="M12 10a5 5 0 0 1 8-3 5 5 0 0 1 9 2 5 5 0 0 1 5 8 5 5 0 0 1-1 9 5 5 0 0 1-7 6 5 5 0 0 1-10 1 5 5 0 0 1-8-5 5 5 0 0 1-2-9 5 5 0 0 1 6-9z"/></svg>';
 
-  window.Bunny = { dress(look) { wear = look; }, onStep(f) { stepSound = f; }, name: () => kindOf(wear).name, portrait, street, trail, counter, face, ticket, HANAMARU };
+  // 每一站的小花：說得越多次長得越大，不用數字
+  const GROW = [1, 15, 40, 80, 150];  // 說幾次長到下一個樣子
+  const GROWN = ["還沒種下", "發芽了", "長葉子了", "有花苞了", "開花了", "開滿了"];
+  function sprout(n) {
+    const k = GROW.filter(g => n >= g).length, L = "#6fa35c", P = "#e79bb0", D = "#d07a95", Y = "#f0c75e";
+    const bloom = (x, y) => [[x + 1, y, 2, 4, P], [x, y + 1, 4, 2, P], [x + 1, y + 1, 2, 2, Y]];
+    const dots = [[3, 14, 10, 2, "#a87b52"], [5, 13, 6, 1, "#a87b52"], ...[
+      [],
+      [[7, 10, 1, 3, L], [5, 9, 2, 1, L], [8, 9, 2, 1, L]],
+      [[7, 7, 1, 6, L], [4, 9, 3, 2, L], [8, 8, 3, 2, L], [6, 6, 1, 1, L], [8, 6, 1, 1, L]],
+      [[7, 5, 1, 8, L], [4, 9, 3, 2, L], [8, 8, 3, 2, L], [6, 2, 3, 3, P], [6, 4, 3, 1, D]],
+      [[7, 5, 1, 8, L], [4, 9, 3, 2, L], [8, 8, 3, 2, L], ...bloom(5.5, 1)],
+      [[7, 5, 1, 8, L], [3, 8, 1, 3, L], [4, 10, 3, 1, L], [12, 8, 1, 3, L], [8, 10, 4, 1, L], ...bloom(5.5, 0), ...bloom(1, 5), ...bloom(10.5, 5)]
+    ][k]];
+    return `<svg class="sprout" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="${GROWN[k]}，說了 ${n} 次"><title>${GROWN[k]}，說了 ${n} 次</title>` +
+      dots.map(([x, y, w, ht, f]) => `<path fill="${f}" d="M${x} ${y}h${w}v${ht}h-${w}z"/>`).join("") + "</svg>";
+  }
+
+  window.Bunny = { sprout, dress(look) { wear = look; }, onStep(f) { stepSound = f; }, name: () => kindOf(wear).name, portrait, street, trail, counter, face, ticket, HANAMARU };
 })();

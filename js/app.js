@@ -20,8 +20,8 @@
   const CARROT = '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#6fa35c" d="M3 0h1v2H3zM5 0h1v1H5zM4 1h1v1H4zM6 2h1v1H6z"/><path fill="#ea8a3f" d="M2 2h4v2H2zM2 4h3v1H2zM1 5h3v1H1zM1 6h2v1H1zM0 7h2v1H0z"/></svg>';
 
   function drawBag(l) {
-    const stop = nav.querySelector(`[data-id="${l.id}"]`), c = roleplay.carrots(l), left = roleplay.lessonStamp(l);
-    stop.querySelector(".got").innerHTML = CARROT + `<span>${c.got} / ${c.all}</span>`;
+    const stop = nav.querySelector(`[data-id="${l.id}"]`), n = roleplay.spoken(l), left = roleplay.lessonStamp(l);
+    stop.querySelector(".got").innerHTML = Bunny.sprout(n);
     stop.querySelector(".hanamaru")?.remove();
     if (left !== null) stop.insertAdjacentHTML("beforeend", Bunny.HANAMARU);
     stop.classList.toggle("faded", left !== null && left <= 0);
@@ -367,7 +367,7 @@
   }
 
   const roleplay = Roleplay({
-    h, jpEl, toLine, speak, stopAll, load, save, onLeave: () => sound.back(),
+    h, jpEl, toLine, speak, stopAll, load, save, carrot: CARROT, onLeave: () => sound.back(),
     onChange(lesson) {
       drawBag(lesson);
       app.querySelector(".levels").replaceWith(roleplay.list(lesson));
