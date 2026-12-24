@@ -156,6 +156,7 @@
     halt();
     loud();
     music.hush(true);
+    ambience.hush(true);
     return new Promise(resolve => {
       const t0 = performance.now();
       let finished = false, fellBack = false;
@@ -165,6 +166,7 @@
         el.classList.remove("playing");
         if (curDone === done) curDone = null;
         music.hush(false);
+        ambience.hush(false);
         resolve(performance.now() - t0);
       };
       const fallback = () => {
@@ -437,6 +439,12 @@
     speaker: '<path fill="#8d99a5" d="M1 6h3v4H1z"/><path fill="currentColor" d="M4 5h1v6H4zM5 4h1v8H5zM6 3h1v10H6zM7 2h1v12H7z"/>',
     note: '<path fill="currentColor" d="M5 2h8v2H7v7H5zM11 4h2v6h-2z"/><path fill="#e58aa5" d="M3 10h4v3H6v1H3v-1H2v-2h1zM9 9h4v3h-1v1H9v-1H8v-2h1z"/>',
     rest: '<path fill="currentColor" d="M4 3h5v2H6v6H4z"/><path fill="#8d99a5" d="M2 10h4v3H5v1H2v-1H1v-2h1z"/>',
+    cafe: '<path fill="#fffbe0" d="M3 7h8v5h-1v1H4v-1H3zM11 8h2v3h-2v-1h1V9h-1z"/><path fill="#8a5a3c" d="M4 7h6v1H4z"/><path fill="#b9c4d6" d="M2 14h10v1H2zM5 3h1v2H5zM8 2h1v3H8z"/>',
+    library: '<path fill="#fffbe0" d="M2 4h5v8H2zM9 4h5v8H9z"/><path fill="#8a5a3c" d="M1 5h1v8h12V5h1v9H1zM7 5h2v8H7z"/><path fill="#8d99a5" d="M3 6h3v1H3zM3 8h3v1H3zM10 6h3v1h-3zM10 8h3v1h-3z"/>',
+    rain: '<path fill="#b9c4d6" d="M5 2h5v1h2v1h2v3H2V5h1V4h2z"/><path fill="#6fa8e0" d="M3 9h1v2H3zM7 9h1v2H7zM11 9h1v2h-1zM5 12h1v2H5zM9 12h1v2H9z"/>',
+    sea: '<path fill="#6fa8e0" d="M2 9h1V6h1V5h1V4h4v1h1v1H8v1H7v2h1v1h3V9h2V8h1v5H2z"/><path fill="#fffbe0" d="M5 3h4v1H5zM9 4h1v1H9zM11 8h2v1h-2z"/>',
+    bugs: '<path fill="#6fae5c" d="M2 8h1v6H2zM4 10h1v4H4zM12 9h1v5h-1zM14 7h1v7h-1zM1 14h14v1H1z"/><path fill="#8a5a3c" d="M6 9h5v3H6zM5 10h1v1H5z"/><path fill="#f0c04a" d="M4 4h1v2H4zM7 3h1v3H7zM10 4h1v2h-1z"/>',
+    calm: '<path fill="#8d99a5" d="M1 7h2v2H1zM4 5h2v6H4zM7 7h2v2H7z"/>',
     wave: '<path fill="#f0c04a" d="M10 6h1v4h-1zM12 4h1v1h1v6h-1v1h-1v-1h1V5h-1z"/>',
     mute: '<path fill="#e2574c" d="M10 5h1v1h-1zM14 5h1v1h-1zM11 6h1v1h-1zM13 6h1v1h-1zM12 7h1v2h-1zM11 9h1v1h-1zM13 9h1v1h-1zM10 10h1v1h-1zM14 10h1v1h-1z"/>',
     dark: '<path fill="#f0c04a" d="M6 1h4v1H8v1H7v2H6v5h1v2h1v1h2v1h3v1h-1v1H6v-1H4v-1H3v-2H2V5h1V3h1V2h2z"/><path fill="#fffbe0" d="M11 4h1v1h1v1h-1v1h-1V6h-1V5h1zM13 9h1v1h-1z"/>',
@@ -468,6 +476,20 @@
   musicBtn.addEventListener("click", () => { musicOn = !musicOn; save("jp-music", musicOn ? "on" : "off"); music.set(musicOn); drawMusic(); });
   drawMusic();
   document.addEventListener("click", music.wake);
+
+  /* ---------- 白噪音：點一下換一種，最後一下關掉 ---------- */
+  const NOISES = ["", ...Ambience.KINDS.map(k => k[0])];
+  let noise = NOISES.includes(load("jp-noise")) ? load("jp-noise") : "";
+  const ambience = Ambience(noise), noiseBtn = $("noise");
+  const drawNoise = () => {
+    const name = noise ? Ambience.KINDS.find(k => k[0] === noise)[1] : "";
+    noiseBtn.innerHTML = pixel(noise ? ICONS[noise] : ICONS.calm + ICONS.mute) + (name || "白噪音");
+    noiseBtn.setAttribute("aria-label", "白噪音：" + (name || "關"));
+    noiseBtn.classList.toggle("off", !noise);
+  };
+  noiseBtn.addEventListener("click", () => { noise = NOISES[(NOISES.indexOf(noise) + 1) % NOISES.length]; save("jp-noise", noise); ambience.set(noise); drawNoise(); });
+  drawNoise();
+  document.addEventListener("click", ambience.wake);
   // 所有按鈕和連結共用；own-sound 有自己的聲音
   document.addEventListener("click", unlock);
   document.addEventListener("click", e => { const b = e.target.closest("button, a, summary, input[type=checkbox]"); if (!b || b.classList.contains("own-sound")) return;

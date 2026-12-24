@@ -171,8 +171,8 @@ button, select {
 .checkin .face { width: 48px; height: 48px; }
 .checkin strong, .checkin .sub { display: block; color: var(--ink); }
 
-/* 五顆按鈕大小一樣，圖都放在同樣大的格子裡，字才會對齊 */
-.doors { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+/* 六顆按鈕大小一樣，圖都放在同樣大的格子裡，字才會對齊 */
+.doors { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .closet-open {
   display: flex;
   flex-direction: column;
@@ -190,7 +190,7 @@ button, select {
 .closet-open:hover { border-color: var(--accent); }
 .closet-open.off { color: var(--sub); }
 .icon { display: grid; place-items: center; width: 100%; height: 56px; }
-.icon canvas { image-rendering: pixelated; }
+.icon canvas { max-width: 100%; object-fit: contain; image-rendering: pixelated; }
 .icon #me { width: 58px; height: 56px; }
 .icon #lamp { width: 36px; height: 52px; }
 .icon svg { width: 40px; height: 40px; }
@@ -588,4 +588,10 @@ body:has(.player[hidden]) { padding-bottom: 60px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+}
+
+/* 很窄的手機：六顆按鈕的字小一點 */
+@media (max-width: 350px) {
+  .doors { gap: 4px; }
+  .closet-open { font-size: .78rem; }
 }
