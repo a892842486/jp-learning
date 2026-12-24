@@ -1,4 +1,4 @@
-// 角色扮演：店員用語音問，你先開口，再對答案。app.js 會把共用的工具傳進來。
+// 角色扮演：對方用語音問，你先開口，再對答案。app.js 會把共用的工具傳進來。
 window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onChange, onCheckin, onLeave }) {
   const SLOW = 30000;  // 超過 30 秒多半是離開了，不列入平均
 
@@ -40,7 +40,7 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
     const drills = (lesson.drills || []).map(l => ({
       title: l.title, kind: "隨機抽問",
       rounds: l.rounds.map(r => [
-        ...(r.ask ? [{ ...find(r.ask), who: "clerk", name: "店員", zh: r.askZh || find(r.ask).zh }] : []),
+        ...(r.ask ? [{ ...find(r.ask), who: "clerk", name: find(r.ask).name || lesson.clerk || "店員", zh: r.askZh || find(r.ask).zh }] : []),
         { ...find(r.say), who: "me", zh: r.hint }
       ])
     }));
@@ -161,7 +161,7 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
       const old = data.said[d.audio];
       const box = h("div", "cue mine");
       const clock = h("span", "clock", "0.0 秒");
-      box.append(h("div", "who", "輪到你，試著用日文說"), h("p", "hint", d.zh), clock);
+      box.append(h("div", "who", d.lang === "en" ? "輪到你，試著用英文說" : "輪到你，試著用日文說"), h("p", "hint", d.zh), clock);
       if (!talk.querySelector(".stage-line") || talk.querySelector(".mine")) talk.replaceChildren();
       talk.append(box);
       box.scrollIntoView({ block: "nearest" });
@@ -289,7 +289,10 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
   function list(lesson) {
     const box = h("div", "levels");
     let kind = "", ol;
-    levels(lesson).forEach(l => {
+    const all = levels(lesson);
+    // 下一個該練的：還沒過的第一關，都過了就挑花丸淡掉的
+    const next = all.find(l => stamp(l) === null) || all.find(l => stamp(l) <= 0);
+    all.forEach(l => {
       if (l.kind !== kind) {
         kind = l.kind;
         ol = h("ol");
@@ -303,6 +306,10 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, onCha
         : "")));
       if (left !== null) text.append(h("span", "sub", left > 0 ? `花丸還能保持 ${left} 天` : "花丸淡掉了，該複習囉"));
       b.append(h("span", "num", String(l.i + 1)), text);
+      if (l === next) {
+        b.classList.add("up-next");
+        b.append(h("span", "tag", left !== null ? "該複習了" : l.i ? "接著這關" : "從這裡開始"));
+      }
       if (left !== null) b.insertAdjacentHTML("beforeend", Bunny.HANAMARU);
       b.classList.toggle("faded", left !== null && left <= 0);
       b.addEventListener("click", () => open(lesson, l));

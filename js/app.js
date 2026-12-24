@@ -1,13 +1,14 @@
 (function () {
   /* 播放間隔設定：想調整就改這裡（單位：毫秒） */
-  const GAP_ALL = 500;       // 「播放對話」：每句之間的間隔
+  const GAP_ALL = 500;       // 整段播放：每句之間的間隔
   const SHADOW_MIN = 500;    // 「影子跟讀」：每句之後至少留多久給你唸
   const SHADOW_EXTRA = 500;  // 「影子跟讀」：除了那句本身的長度，再多加的緩衝
 
-  const lessons = (window.LESSONS || []).slice().sort((a, b) => a.id - b.id);
+  const lessons = (window.LESSONS || []).slice();  // 順序照 index.html 載入的先後，id 只用來記錄進度
+  const stopNo = l => lessons.indexOf(l) + 1;
   const $ = id => document.getElementById(id);
   const app = $("app"), nav = $("lessons"), status = $("status"), rate = $("rate");
-  const playBtn = $("play"), shadowBtn = $("shadow"), stopBtn = $("stop"), themeBtn = $("theme");
+  const playBtn = $("play"), shadowBtn = $("shadow"), themeBtn = $("theme");
   const root = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -36,8 +37,8 @@
     btn.innerHTML = Bunny.face(v.done ? "done" : v.asleep ? "nap" : "wait");
     const text = h("span");
     text.append(h("strong", "", `連勝 ${v.count} 天`), h("span", "sub", v.done
-      ? `今天打卡了，說了 ${v.said} 句`
-      : v.asleep ? `${Bunny.name()}睡著了，說 ${v.left} 句叫醒牠` : `今天再說出 ${v.left} 句就打卡`));
+      ? `今天說了 ${v.said} 句`
+      : v.asleep ? `${Bunny.name()}睡著了，說 ${v.left} 句叫醒牠` : `再說 ${v.left} 句就打卡`));
     btn.append(text);
     btn.addEventListener("click", () => street.dance());
 
@@ -47,7 +48,7 @@
       li.innerHTML = Bunny.face(d.state);
       li.firstElementChild.setAttribute("role", "img");
       li.firstElementChild.setAttribute("aria-label", STATE[d.state] || STATE[""]);
-      li.append(h("span", "", d.today ? "今天" : d.name));
+      li.append(h("span", "", d.today ? "今" : d.name));
       week.append(li);
     });
 
@@ -55,8 +56,11 @@
     row.setAttribute("role", "img");
     row.setAttribute("aria-label", `午睡券還有 ${v.naps} 張，最多 ${v.max} 張`);
     for (let i = 0; i < v.max; i++) row.insertAdjacentHTML("beforeend", Bunny.ticket(i < v.naps));
-    naps.append(row, h("span", "sub", v.naps ? "午睡券：漏一天自動用一張" : "午睡券：打卡一天補一張"));
-    box.replaceChildren(btn, week, naps);
+    naps.title = "午睡券：漏一天自動用一張，打卡一天補一張";
+    naps.append(row);
+    const head = h("div", "streak-head");
+    head.append(btn, naps);
+    box.replaceChildren(head, week);
     $("wallet").textContent = closet.wallet();
     Bunny.portrait($("me"));
   }
@@ -90,7 +94,7 @@
   const player = new Audio();  // 全程共用同一個播放器，手機瀏覽器比較不會擋
   let token = 0;               // 每次播放或停止就 +1，用來中斷連續播放
   let curDone = null;
-  let lines = [];              // 目前這一課的對話
+  let lines = {};              // 目前這一課各分頁的句子
   const trail = Bunny.trail($("trail"));
 
   function setStatus(t) { if (status.textContent !== t) status.textContent = t; }
@@ -101,12 +105,12 @@
     player.pause();
   }
 
-  // 沒有錄音檔時，改用瀏覽器內建的日文語音
-  function speakByBrowser(text, done) {
+  // 沒有錄音檔時，改用瀏覽器內建的語音
+  function speakByBrowser(text, lang, done) {
     if (!("speechSynthesis" in window)) return done();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = "ja-JP";
-    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith("ja"));
+    u.lang = lang === "en" ? "en-US" : "ja-JP";
+    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(lang || "ja"));
     if (voice) u.voice = voice;
     u.rate = parseFloat(rate.value);
     u.onend = u.onerror = done;
@@ -114,7 +118,7 @@
   }
 
   // 播放一句，回傳這一句實際花了多少毫秒
-  function speak({ text, el, key }) {
+  function speak({ text, lang, el, key }) {
     halt();
     return new Promise(resolve => {
       const t0 = performance.now();
@@ -129,7 +133,7 @@
       const fallback = () => {
         if (finished || fellBack) return;
         fellBack = true;
-        speakByBrowser(text, done);
+        speakByBrowser(text, lang, done);
       };
       curDone = done;
       el.classList.add("playing");
@@ -145,7 +149,6 @@
   function setMode(btn) {
     playBtn.classList.toggle("on", btn === playBtn);
     shadowBtn.classList.toggle("on", btn === shadowBtn);
-    stopBtn.disabled = !btn;
   }
 
   function stopAll() {
@@ -156,13 +159,12 @@
     trail.stop();
   }
 
+  // 點一句就播放，正在唸的時候再點一次就停
   async function playOne(line) {
+    const again = line.el.classList.contains("playing");
     stopAll();
-    const my = token;
-    stopBtn.disabled = false;
+    if (again) return;
     await speak(line);
-    if (my !== token) return;
-    stopBtn.disabled = true;
   }
 
   // 等待 ms 毫秒；中途按停止就回傳 false
@@ -178,6 +180,10 @@
 
   // 正在唸的句子不在畫面中間時，自動捲過去
   function follow(el) {
+    const box = el.closest("details");
+    if (box && !box.open) {
+      box.parentElement.querySelectorAll("details").forEach(d => { d.open = d === box; });
+    }
     const r = el.getBoundingClientRect();
     if (r.top < 80 || r.bottom > innerHeight - 180) {
       el.scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" });
@@ -187,7 +193,7 @@
   // shadow = true：影子跟讀（每句播完留白，讓你跟著唸）
   async function playAll(shadow) {
     stopAll();
-    const my = token, list = lines;
+    const my = token, list = lines[tab];
     setMode(shadow ? shadowBtn : playBtn);
     trail.start(list.length);
     for (let i = 0; i < list.length; i++) {
@@ -206,12 +212,12 @@
     }
     setMode(null);
     trail.stop();
-    setStatus(shadow ? "整課跟讀完成！去角色扮演試試看" : "播放完畢");
+    setStatus(shadow ? "跟讀完成！到「開口說」試試看" : "播放完畢");
   }
 
   /* ---------- 畫面 ---------- */
   // 把日文、中文放進一個可以點的框；回傳播放時需要的資料
-  const toLine = (d, el) => ({ text: d.say || d.reading || plain(d.jp), el, key: d.audio });
+  const toLine = (d, el) => ({ text: d.say || d.reading || plain(d.jp), lang: d.lang, el, key: d.audio });
 
   function fill(box, d) {
     const line = toLine(d, box);
@@ -238,20 +244,10 @@
     return line;
   }
 
-  function itemEl(d) {
+  function itemEl(d, list) {
     const li = h("li", "item" + (d.warn ? " bad" : ""));
-    fill(li, d);
+    list.push(fill(li, d));
     return li;
-  }
-
-  function checkbox(text, checked, onChange) {
-    const label = h("label");
-    const box = h("input");
-    box.type = "checkbox";
-    box.checked = checked;
-    box.addEventListener("change", () => onChange(box.checked));
-    label.append(box, text);
-    return label;
   }
 
   function setHideZh(on) {
@@ -268,58 +264,99 @@
     save("jp-kana", on);
   }
 
+  /* ---------- 分頁：一次只看一種內容 ---------- */
+  const TABS = [["speak", "開口說"], ["talk", "對話"], ["words", "單字"], ["more", "補充"]];
+  let tab = TABS.some(t => t[0] === load("jp-tab")) ? load("jp-tab") : "speak";
+
+  function setTab(id) {
+    if (id !== tab) stopAll();
+    tab = id;
+    // 播放列只在有句子可以聽的分頁出現；「開口說」的聲音由關卡自己播
+    $("player").hidden = id === "speak";
+    $("play-name").textContent = "播放" + TABS.find(t => t[0] === id)[1];
+    save("jp-tab", id);
+    app.querySelectorAll(".pages button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === id));
+    app.querySelectorAll(".page").forEach(p => { p.hidden = p.dataset.tab !== id; });
+  }
+
+  // 可以收合的一段；open 是一開始就打開
+  function part(title, body, open) {
+    const box = h("details", "part");
+    box.open = open;
+    box.append(h("summary", "", title), body);
+    return box;
+  }
+
   function render(lesson) {
     app.replaceChildren();
-    lines = [];
-    document.title = `第 ${lesson.id} 課 ${lesson.title}｜日文口說練習`;
+    lines = { talk: [], words: [], more: [] };
+    document.title = `第 ${stopNo(lesson)} 站 ${lesson.title}｜日文口說練習`;
 
     const scene = h("section", "scene");
     const jpt = h("p", "jpt", lesson.jpTitle);
     jpt.lang = "ja";
     scene.append(h("h2", "", lesson.title), jpt);
     if (lesson.scene) scene.append(h("p", "where", lesson.scene));
-    const options = h("div", "options");
-    options.append(
-      checkbox("顯示假名", !document.body.classList.contains("no-kana"), setKana),
-      checkbox("遮住中文（自我測驗）", document.body.classList.contains("hide-zh"), setHideZh)
-    );
-    scene.append(options);
     app.append(scene);
 
-    // 角色扮演
-    app.append(h("h2", "", "換你開口"), h("p", "lead", "店員會用日文問你。先自己說出來，再對答案。"));
-    app.append(roleplay.list(lesson));
+    const bar = h("div", "tabs pages"), page = {};
+    app.append(bar);
+    TABS.forEach(([id, name]) => {
+      const b = h("button", "", name);
+      b.type = "button";
+      b.dataset.tab = id;
+      b.addEventListener("click", () => {
+        setTab(id);
+        if (bar.getBoundingClientRect().top <= 0) scene.scrollIntoView();  // 往下滑過才需要回到開頭
+      });
+      bar.append(b);
+      page[id] = h("section", "page");
+      page[id].dataset.tab = id;
+      page[id].setAttribute("aria-label", name);
+      app.append(page[id]);
+    });
+
+    // 開口練習
+    page.speak.append(h("p", "lead", "對方會先開口問你。先自己說出來，再對答案。"), roleplay.list(lesson));
 
     // 對話
-    app.append(h("h2", "", "對話"));
-    const chat = h("section", "chat");
+    let chat = null, speaker = "";
     lesson.dialogue.forEach(d => {
-      if (d.title) return chat.append(h("h3", "", d.title));
+      if (d.title || !chat) {
+        chat = h("div", "chat");
+        speaker = "";
+        page.talk.append(part(d.title || lesson.title, chat, !page.talk.firstChild));
+      }
+      if (d.title) return;
       const line = h("div", "line " + d.who);
       const bubble = h("div", "bubble");
-      lines.push(fill(bubble, d));
-      line.append(h("div", "who", d.name), bubble);
+      lines.talk.push(fill(bubble, d));
+      // 左右和顏色已經分得出是誰；只有換了一個對象說話才標名字
+      if (d.who !== "me" && d.name !== speaker) {
+        speaker = d.name;
+        line.append(h("div", "who", d.name));
+      }
+      line.append(bubble);
       chat.append(line);
     });
-    app.append(chat);
 
     // 單字
     const vocab = h("ul", "vocab");
-    lesson.vocab.forEach(v => vocab.append(itemEl(v)));
-    app.append(h("h2", "", "單字"), vocab);
+    lesson.vocab.forEach(v => vocab.append(itemEl(v, lines.words)));
+    page.words.append(vocab);
 
     // 補充
-    if (lesson.notes && lesson.notes.length) {
-      app.append(h("h2", "", "補充"));
-      let ul = null;
-      lesson.notes.forEach(n => {
-        if (n.title) { app.append(h("h3", "", n.title)); ul = null; return; }
-        if (!ul) { ul = h("ul", "list"); app.append(ul); }
-        ul.append(itemEl(n));
-      });
-    }
-
-    if (lesson.tip) app.append(h("p", "tip", lesson.tip));
+    if (lesson.tip) page.more.append(h("p", "tip", lesson.tip));
+    let ul = null;
+    (lesson.notes || []).forEach(n => {
+      if (n.title || !ul) {
+        ul = h("ul", "list");
+        page.more.append(part(n.title || "補充句子", ul, !page.more.querySelector("details")));
+      }
+      if (n.title) return;
+      ul.append(itemEl(n, lines.more));
+    });
+    setTab(tab);
 
     const next = lessons[lessons.indexOf(lesson) + 1];
     if (next) {
@@ -363,17 +400,56 @@
   });
   $("closet").addEventListener("click", closet.open);
 
-  /* ---------- 課程切換（網址 #3 就是第 3 課，上一頁也能用） ---------- */
+  /* ---------- 課程切換（網址 # 後面是課程的 id，上一頁也能用） ---------- */
   const street = Bunny.street($("street"), lessons.map(l => l.shop));
   nav.firstElementChild.style.setProperty("--n", lessons.length);
   lessons.forEach(l => {
     const a = h("a", "stop");
     a.href = "#" + l.id;
     a.dataset.id = l.id;
-    a.append(h("span", "no", `第 ${l.id} 站`), h("span", "name", l.title), h("span", "got"));
+    a.append(h("span", "no", `第 ${stopNo(l)} 站`), h("span", "name", l.title), h("span", "got"));
     nav.firstElementChild.append(a);
     drawBag(l);
   });
+
+  // 站牌超出畫面時，用左右箭頭看其他站
+  const arrows = [["prev", -1], ["next-stops", 1]].map(([id, dir]) => {
+    const b = $(id);
+    b.addEventListener("click", () => nav.scrollBy({ left: dir * Math.max(176, nav.clientWidth - 176), behavior: calm.matches ? "auto" : "smooth" }));
+    return b;
+  });
+  const drawArrows = () => {
+    arrows[0].disabled = nav.scrollLeft < 4;
+    arrows[1].disabled = nav.scrollLeft > nav.scrollWidth - nav.clientWidth - 4;
+  };
+  nav.addEventListener("scroll", drawArrows, { passive: true });
+
+  // 滑鼠按住也能左右拖；手指和觸控板用瀏覽器原本的滑動
+  let drag = null;
+  nav.addEventListener("dragstart", e => e.preventDefault());
+  nav.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse" && e.button === 0) drag = { x: e.clientX, left: nav.scrollLeft, moved: false };
+  });
+  addEventListener("pointermove", e => {
+    if (!drag) return;
+    if (!e.buttons) { drag = null; nav.classList.remove("dragging"); return; }
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 5) { drag.moved = true; nav.classList.add("dragging"); }
+    if (drag.moved) nav.scrollLeft = drag.left - dx;
+  });
+  addEventListener("pointerup", () => {
+    if (!drag) return;
+    const moved = drag.moved;
+    drag = null;
+    nav.classList.remove("dragging");
+    // 拖完放開時不要算成點了那一站
+    if (moved) {
+      const block = e => { e.preventDefault(); e.stopPropagation(); };
+      addEventListener("click", block, { capture: true, once: true });
+      setTimeout(() => removeEventListener("click", block, { capture: true }), 0);
+    }
+  });
+  new ResizeObserver(drawArrows).observe(nav);
 
   function show(first) {
     stopAll();
@@ -404,9 +480,9 @@
     player.playbackRate = parseFloat(rate.value);  // 播放中也馬上變速
   });
 
-  playBtn.addEventListener("click", () => playAll(false));
-  shadowBtn.addEventListener("click", () => playAll(true));
-  stopBtn.addEventListener("click", stopAll);
+  // 播放中，同一顆按鈕會變成「停止」
+  [[playBtn, false], [shadowBtn, true]].forEach(([b, shadow]) =>
+    b.addEventListener("click", () => b.classList.contains("on") ? stopAll() : playAll(shadow)));
 
   /* ---------- 白天／夜晚 ---------- */
   const sysDark = matchMedia("(prefers-color-scheme: dark)");
@@ -425,6 +501,11 @@
 
   document.body.classList.toggle("hide-zh", load("jp-hide-zh") === "true");
   document.body.classList.toggle("no-kana", load("jp-kana") === "false");
+  // 播放列上的兩個勾選框
+  $("kana").checked = !document.body.classList.contains("no-kana");
+  $("hide-zh").checked = document.body.classList.contains("hide-zh");
+  $("kana").addEventListener("change", e => setKana(e.target.checked));
+  $("hide-zh").addEventListener("change", e => setHideZh(e.target.checked));
 
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   // 隔天回到還開著的分頁時，換成今天的紅蘿蔔

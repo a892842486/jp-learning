@@ -81,10 +81,23 @@ button, select {
   width: min(100% - 32px, 882px);
   margin: 18px auto 0;
   overflow-x: auto;
+  scrollbar-width: none; /* 可以拖、可以按箭頭，不需要捲軸 */
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--panel);
 }
+
+.street::-webkit-scrollbar { display: none; }
+.street.dragging, .street.dragging * { cursor: grabbing; user-select: none; }
+
+.street-box { position: relative; width: min(100% - 32px, 882px); margin: 18px auto 0; }
+.street-box .street { width: 100%; margin: 0; }
+.arrow { position: absolute; top: 70px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--accent); }
+.arrow:hover { border-color: var(--accent); }
+.arrow:disabled { visibility: hidden; }
+.arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#prev { left: 8px; }
+#next-stops { right: 8px; }
 
 .street-in {
   position: relative;
@@ -111,6 +124,7 @@ button, select {
 .stop:focus-visible { outline-offset: -4px; }
 .stop:hover .name { color: var(--accent); }
 .stop[aria-current] { border-color: var(--accent); }
+.stop .name { text-wrap: balance; }
 .stop[aria-current] .name { font-weight: 700; }
 .stop .no { color: var(--sub); font-size: .9rem; }
 
@@ -128,34 +142,34 @@ button, select {
 .got svg { width: 16px; height: 16px; }
 
 /* ===== 兔兔連勝 ===== */
-/* 左上連勝、右上這一週、左下午睡券、右下衣櫃，四格對齊 */
+/* 左邊是連勝（上：天數和午睡券，下：這一週），右邊是衣櫃 */
 .streak {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 16px 28px;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 24px;
   width: min(100% - 32px, 882px);
   margin: 12px auto 0;
-  padding: 18px 22px;
+  padding: 16px;
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--panel);
 }
 
-#streak { display: contents; }
+#streak { display: grid; gap: 12px; padding-left: 6px; }
+.streak-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
 .face { width: 28px; height: 28px; flex: none; }
 .face.none { color: var(--line); }
 .streak-main { display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; text-align: left; line-height: 1.4; }
 .streak-main .face { width: 56px; height: 56px; }
 .streak-main strong { display: block; font-size: 1.35rem; }
-.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
-.week li { display: grid; justify-items: center; min-width: 30px; color: var(--sub); font-size: .85rem; }
+.streak-main, .closet-open { white-space: nowrap; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 0; padding: 0; list-style: none; }
+.week li { display: grid; justify-items: center; color: var(--sub); font-size: .85rem; line-height: 1.5; }
 .week .now { color: var(--accent); font-weight: 700; }
 .naps { display: flex; align-items: center; gap: 14px; }
-.naps .sub { font-size: .85rem; line-height: 1.4; }
 .tickets { display: flex; gap: 8px; }
-.ticket { width: 80px; height: 48px; flex: none; transition: rotate .15s; }
+.ticket { width: 60px; height: 36px; flex: none; transition: rotate .15s; }
 .ticket:nth-child(odd):hover { rotate: -4deg; }
 .ticket:nth-child(even):hover { rotate: 4deg; }
 .ticket.used { color: var(--sub); opacity: .5; }
@@ -167,17 +181,17 @@ button, select {
 .closet-open {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 14px;
-  min-height: 72px;
-  padding: 6px 18px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
   background: var(--me);
   text-align: left;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
-.closet-open canvas { flex: none; width: 58px; height: 56px; image-rendering: pixelated; }
+.closet-open canvas { flex: none; width: 87px; height: 84px; image-rendering: pixelated; }
 .closet-open strong { display: block; }
 
 .closet-open:hover { border-color: var(--accent); }
@@ -230,20 +244,11 @@ button, select {
 .scene .jpt { margin: 2px 0 0; color: var(--accent); }
 .scene .where { margin: 8px 0 0; color: var(--sub); max-width: 36em; }
 
-.options { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 14px; }
-
-.options label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  cursor: pointer;
-}
-
-.options input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+/* 分頁：往下滑時留在畫面上方 */
+.tabs.pages { position: sticky; top: 0; z-index: 1; margin: 18px 0 20px; padding: 8px 0; border: 0; background: var(--bg); }
 
 /* ===== 換你開口：關卡清單 ===== */
-.lead { margin: -6px 0 14px; color: var(--sub); }
+.lead { margin: 0 0 14px; color: var(--sub); }
 .levels h3 { margin: 24px 0 8px; }
 .levels ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 
@@ -263,6 +268,9 @@ button, select {
 }
 
 .level:hover { border-color: var(--accent); }
+.level.up-next { border-color: var(--accent); background: var(--me); }
+.up-next .num { background: var(--accent); color: var(--on-accent); }
+.tag { flex: none; color: var(--accent); font-size: .95rem; font-weight: 700; }
 .num { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--me); color: var(--accent); line-height: 34px; text-align: center; }
 .level-text { flex: 1; }
 .level-text strong, .level-text .sub { display: block; }
@@ -315,8 +323,17 @@ button, select {
 .summary li > .miss { color: var(--warn); }
 
 /* ===== 對話：店員在左、你在右 ===== */
-.chat { display: flex; flex-direction: column; gap: 14px; }
-.chat h3 { margin: 26px 0 0; }
+.part { border-top: 1px solid var(--line); }
+.part:last-of-type { border-bottom: 1px solid var(--line); }
+.part summary { display: flex; align-items: center; justify-content: space-between; min-height: 50px; padding: 6px 4px; color: var(--accent); font-size: 1.1rem; font-weight: 700; cursor: pointer; list-style: none; }
+.part summary::-webkit-details-marker { display: none; }
+.part summary::after { content: ""; width: 9px; height: 9px; margin-right: 6px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
+.part[open] summary::after { rotate: 225deg; }
+.part > :last-child { padding-bottom: 22px; }
+/* 一來一往靠近，同一個人連續說話更近；欄寬收窄，左右才不會離太遠 */
+.chat { display: flex; flex-direction: column; gap: 10px; max-width: 620px; margin: 0 auto; }
+.line.me + .line.me, .line.clerk + .line.clerk { margin-top: -5px; }
+.page > :first-child, .page > :first-child > h3:first-child { margin-top: 0; }
 
 .line { display: flex; flex-direction: column; align-items: flex-start; max-width: 88%; }
 .line.me { align-self: flex-end; align-items: flex-end; }
@@ -329,7 +346,7 @@ button, select {
   transition: background .15s;
 }
 
-.bubble { padding: 8px 18px 11px; border-radius: 18px 18px 18px 5px; }
+.bubble { padding: 4px 14px 7px; border-radius: 18px 18px 18px 5px; }
 .me .bubble { background: var(--me); border-color: transparent; border-radius: 18px 18px 5px 18px; }
 
 .say {
@@ -345,8 +362,13 @@ button, select {
 .has-ruby { line-height: 2; }
 
 rt { font-size: .56em; font-weight: 400; color: var(--sub); user-select: none; }
-.no-kana rt { display: none; }
+.no-kana :is(rt, .rd) { display: none; }
 .no-kana .has-ruby { line-height: 1.6; }
+
+.chat .say { font-size: 1.15rem; line-height: 1.5; }
+.chat .has-ruby { line-height: 1.8; }
+.no-kana .chat .has-ruby { line-height: 1.5; }
+.chat .zh { font-size: .95rem; line-height: 1.4; }
 
 .zh { margin: 0; color: var(--sub); font-size: 1rem; line-height: 1.55; }
 
@@ -372,15 +394,15 @@ rt { font-size: .56em; font-weight: 400; color: var(--sub); user-select: none; }
 .hide-zh .box:not(.open) .zh { display: none; }
 
 /* ===== 單字與補充 ===== */
-.vocab, .list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.vocab, .list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .vocab { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
-.item { padding: 10px 16px 12px; border-radius: 14px; }
+.item { padding: 6px 14px 8px; border-radius: 14px; }
 .item .say { font-size: 1.2rem; }
 .rd { margin-left: 10px; color: var(--sub); font-size: .95rem; font-weight: 400; }
 .bad .jp { text-decoration: line-through; text-decoration-color: var(--warn); }
 .bad .zh { color: var(--warn); }
 
-.tip { margin: 28px 0 0; padding: 14px 18px; border-radius: 14px; background: var(--me); }
+.tip { margin: 0 0 14px; padding: 14px 18px; border-radius: 14px; background: var(--me); }
 
 .next {
   display: inline-block;
@@ -395,6 +417,7 @@ rt { font-size: .56em; font-weight: 400; color: var(--sub); user-select: none; }
 /* ===== 下方播放列 ===== */
 .player {
   position: fixed;
+  z-index: 2;
   inset: auto 0 0;
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--line);
@@ -425,9 +448,15 @@ rt { font-size: .56em; font-weight: 400; color: var(--sub); user-select: none; }
 .player svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
 .player button.on { background: var(--accent); color: var(--on-accent); }
 @media (hover: hover) { .player button:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); } }
-.player button:disabled { border-color: var(--line); color: var(--sub); opacity: .6; cursor: default; }
+.player[hidden] { display: none; }
+body:has(.player[hidden]) { padding-bottom: 60px; }
+.player button { justify-content: center; min-width: 134px; }
+.go, .halt { display: inline-flex; align-items: center; gap: 6px; }
+.player button.on .go, .player button:not(.on) .halt { display: none; }
 
-.speed { display: inline-flex; align-items: center; gap: 8px; color: var(--sub); }
+.switches { display: flex; align-items: center; gap: 4px 18px; margin-left: 8px; }
+.switches label { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; color: var(--sub); white-space: nowrap; cursor: pointer; }
+.switches input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 
 .speed select {
   min-height: 46px;
@@ -442,9 +471,15 @@ rt { font-size: .56em; font-weight: 400; color: var(--sub); user-select: none; }
 @media (max-width: 600px) {
   h1 { font-size: 1.3rem; }
 
-  .streak { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
-  .week { width: 100%; justify-content: space-between; gap: 2px; }
-  .naps { width: 100%; grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: 12px; }
+  .streak { grid-template-columns: 1fr; gap: 14px; padding: 14px; }
+  #streak { padding: 0; }
+  .streak-head { flex-wrap: wrap; }
+  .streak-main { gap: 8px; }
+  .streak-main .face { width: 44px; height: 44px; }
+  .tickets { gap: 4px; }
+  .ticket { width: 45px; height: 27px; }
+  .closet-open canvas { width: 58px; height: 56px; }
+  .tabs button { padding: 4px 2px; }
 
   .stage { width: 100%; height: 100dvh; border: 0; border-radius: 0; }
 
@@ -453,11 +488,17 @@ rt { font-size: .56em; font-weight: 400; color: var(--sub); user-select: none; }
   .say { font-size: 1.2rem; }
 
   .player { padding-left: 10px; padding-right: 10px; }
-  .player-row { gap: 6px; }
+  .player-row { gap: 6px; flex-wrap: wrap; }
+  .switches { width: 100%; justify-content: center; margin: 0; }
   .player button { padding: 0 11px; font-size: .98rem; gap: 4px; }
   .player svg { width: 16px; height: 16px; }
   .speed span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .speed select { padding: 0 2px; font-size: 1rem; }
+}
+
+@media (max-width: 374px) {
+  .streak-main .face { width: 34px; height: 34px; }
+  .ticket { width: 40px; height: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
