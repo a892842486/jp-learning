@@ -1,13 +1,15 @@
 // 祭典佈置：檢閱每間店解鎖到哪裡，也可以把解鎖過的階段換回來。解鎖條件在 festival.js 的 STEPS。
 window.Decor = function ({ h, load, save, sound, lessons, stopNo, spoken, isDark, onChange }) {
   const NAMES = ["平常", "準備", "熱鬧", "祭典"];  // 0～3 階段
+  // 網址加 ?all 是試玩模式：全部解鎖，而且不會存檔，不影響真正的紀錄
+  const demo = new URLSearchParams(location.search).has("all");
   let state = {};
-  try { state = JSON.parse(load("jp-festival")) || {}; } catch (e) { /* 資料壞掉就用預設 */ }
+  if (!demo) try { state = JSON.parse(load("jp-festival")) || {}; } catch (e) { /* 資料壞掉就用預設 */ }
   // pick 是自己指定的階段，沒指定的店會自動用最熱鬧的樣子；fire 是煙火
   state = { fire: true, ...state, pick: { ...state.pick } };
   Festival.fire = state.fire;
 
-  const open3 = l => Festival.stage(spoken(l));  // 解鎖到第幾階段，說過的次數只會增加，所以不會倒退
+  const open3 = l => demo ? 3 : Festival.stage(spoken(l));  // 解鎖到第幾階段，說過的次數只會增加，所以不會倒退
   const wish = l => state.pick[l.id] ?? 3;
   const stage = l => Math.min(wish(l), open3(l));
 
@@ -18,7 +20,7 @@ window.Decor = function ({ h, load, save, sound, lessons, stopNo, spoken, isDark
 
   function change(run) {
     run();
-    save("jp-festival", JSON.stringify(state));
+    if (!demo) save("jp-festival", JSON.stringify(state));
     Festival.fire = state.fire;
     onChange();
   }
