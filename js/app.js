@@ -155,6 +155,7 @@
   function speak({ text, lang, el, key }) {
     halt();
     loud();
+    music.hush(true);
     return new Promise(resolve => {
       const t0 = performance.now();
       let finished = false, fellBack = false;
@@ -163,6 +164,7 @@
         finished = true;
         el.classList.remove("playing");
         if (curDone === done) curDone = null;
+        music.hush(false);
         resolve(performance.now() - t0);
       };
       const fallback = () => {
@@ -433,6 +435,8 @@
   /* ---------- 控制板上的小圖 ---------- */
   const ICONS = {
     speaker: '<path fill="#8d99a5" d="M1 6h3v4H1z"/><path fill="currentColor" d="M4 5h1v6H4zM5 4h1v8H5zM6 3h1v10H6zM7 2h1v12H7z"/>',
+    note: '<path fill="currentColor" d="M5 2h8v2H7v7H5zM11 4h2v6h-2z"/><path fill="#e58aa5" d="M3 10h4v3H6v1H3v-1H2v-2h1zM9 9h4v3h-1v1H9v-1H8v-2h1z"/>',
+    rest: '<path fill="currentColor" d="M4 3h5v2H6v6H4z"/><path fill="#8d99a5" d="M2 10h4v3H5v1H2v-1H1v-2h1z"/>',
     wave: '<path fill="#f0c04a" d="M10 6h1v4h-1zM12 4h1v1h1v6h-1v1h-1v-1h1V5h-1z"/>',
     mute: '<path fill="#e2574c" d="M10 5h1v1h-1zM14 5h1v1h-1zM11 6h1v1h-1zM13 6h1v1h-1zM12 7h1v2h-1zM11 9h1v1h-1zM13 9h1v1h-1zM10 10h1v1h-1zM14 10h1v1h-1z"/>',
     dark: '<path fill="#f0c04a" d="M6 1h4v1H8v1H7v2H6v5h1v2h1v1h2v1h3v1h-1v1H6v-1H4v-1H3v-2H2V5h1V3h1V2h2z"/><path fill="#fffbe0" d="M11 4h1v1h1v1h-1v1h-1V6h-1V5h1zM13 9h1v1h-1z"/>',
@@ -452,6 +456,18 @@
   soundBtn.addEventListener("click", () => { soundOn = !soundOn; save("jp-sound", soundOn ? "on" : "off"); sound.set(soundOn); drawSound(); });
   drawSound();
   Bunny.onStep(sound.step);
+
+  /* ---------- 背景音樂：一陣一陣的，跟音效分開開關 ---------- */
+  let musicOn = load("jp-music") !== "off";
+  const music = Music(musicOn, () => isDark()), musicBtn = $("music");
+  const drawMusic = () => {
+    musicBtn.innerHTML = pixel(musicOn ? ICONS.note : ICONS.rest + ICONS.mute) + "音樂";
+    musicBtn.setAttribute("aria-label", musicOn ? "音樂：開" : "音樂：關");
+    musicBtn.classList.toggle("off", !musicOn);
+  };
+  musicBtn.addEventListener("click", () => { musicOn = !musicOn; save("jp-music", musicOn ? "on" : "off"); music.set(musicOn); drawMusic(); });
+  drawMusic();
+  document.addEventListener("click", music.wake);
   // 所有按鈕和連結共用；own-sound 有自己的聲音
   document.addEventListener("click", unlock);
   document.addEventListener("click", e => { const b = e.target.closest("button, a, summary, input[type=checkbox]"); if (!b || b.classList.contains("own-sound")) return;

@@ -171,8 +171,8 @@ button, select {
 .checkin .face { width: 48px; height: 48px; }
 .checkin strong, .checkin .sub { display: block; color: var(--ink); }
 
-/* 四顆按鈕大小一樣，圖都放在同樣大的格子裡，字才會對齊 */
-.doors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+/* 五顆按鈕大小一樣，圖都放在同樣大的格子裡，字才會對齊 */
+.doors { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .closet-open {
   display: flex;
   flex-direction: column;
