@@ -1,6 +1,8 @@
 // 角色扮演：對方用語音問，你先開口，再對答案。app.js 會把共用的工具傳進來。
 window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, carrot, onChange, onCheckin, onLeave, festival }) {
   const TIMES = 3;     // 同一關建議練幾次，練滿才推薦下一關
+  const LISTEN = 5;    // 對話、單字、補充：聽幾句拿一根紅蘿蔔
+  const SHADOW = 2;    // 影子跟讀：跟幾句拿一根
   const DOUBLE = 2;    // 同一關第二次起，每句拿幾根紅蘿蔔（第一次是 1 根）
   const SLOW = 30000;  // 超過 30 秒多半是離開了，不列入平均
 
@@ -350,6 +352,16 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, carro
 
   return {
     list, spoken, lessonStamp,
+    // 聽完或跟讀完一句：累積到一根就放進總數。不算進連勝和祭典，那兩個只看自己開口說的
+    hear(shadow) {
+      const sum = (data.heard || 0) + 1 / (shadow ? SHADOW : LISTEN), got = sum > .999 ? 1 : 0;
+      data.heard = Math.max(0, sum - got);
+      if (data.heard < .001) data.heard = 0;
+      data.total += got;
+      store();
+      return got;
+    },
+    heard: () => data.heard || 0,
     totals: () => ({ today: pickedToday(), all: data.total }),
     streak() {
       const v = streak.view(today());

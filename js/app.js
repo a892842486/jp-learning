@@ -2,6 +2,7 @@
   /* 播放間隔設定：想調整就改這裡（單位：毫秒） */
   const GAP_ALL = 500;       // 整段播放：每句之間的間隔
   const SHADOW_MIN = 500;    // 「影子跟讀」：每句之後至少留多久給你唸
+  const HEARD_MIN = 200;     // 播不到這麼久就是沒播出來，不算聽過
   const SHADOW_EXTRA = 500;  // 「影子跟讀」：除了那句本身的長度，再多加的緩衝
 
   const lessons = (window.LESSONS || []).slice();  // 順序照 index.html 載入的先後，id 只用來記錄進度
@@ -191,12 +192,27 @@
     trail.stop();
   }
 
+  // 聽和跟讀也撿紅蘿蔔：播放列上緣的線慢慢變長，滿了就跳出一根
+  function reward(shadow) {
+    const got = roleplay.hear(shadow);
+    drawGrow();
+    if (!got) return 0;
+    const pop = h("span", "pop");
+    pop.innerHTML = CARROT + "<span>+1</span>";
+    $("player").append(pop);
+    setTimeout(() => pop.remove(), 1600);
+    drawStreak();
+    return got;
+  }
+  function drawGrow() { $("grow").style.transform = `scaleX(${roleplay.heard()})`; }
+
   // 點一句就播放，正在唸的時候再點一次就停
   async function playOne(line) {
     const again = line.el.classList.contains("playing");
     stopAll();
     if (again) return;
-    await speak(line);
+    const my = token, ms = await speak(line);
+    if (my === token && ms > HEARD_MIN) reward(false);
   }
 
   // 等待 ms 毫秒；中途按停止就回傳 false
@@ -226,6 +242,7 @@
   async function playAll(shadow) {
     stopAll();
     const my = token, list = lines[tab];
+    let got = 0;
     setMode(shadow ? shadowBtn : playBtn);
     trail.start(list.length);
     for (let i = 0; i < list.length; i++) {
@@ -238,13 +255,13 @@
       if (shadow) {
         trail.yourTurn();
         if (!(await wait(Math.max(SHADOW_MIN, ms + SHADOW_EXTRA), my, "換你唸 " + tag))) return;
-      } else if (i < list.length - 1) {
-        if (!(await wait(GAP_ALL, my))) return;
       }
+      if (ms > HEARD_MIN) got += reward(shadow);
+      if (!shadow && i < list.length - 1 && !(await wait(GAP_ALL, my))) return;
     }
     setMode(null);
     trail.stop();
-    setStatus(shadow ? "跟讀完成！到「開口說」試試看" : "播放完畢");
+    setStatus((shadow ? "跟讀完成！" : "聽完了！") + (got ? `撿到 ${got} 根紅蘿蔔` : "到「開口說」試試看"));
   }
 
   /* ---------- 畫面 ---------- */
@@ -449,6 +466,7 @@
     drawBag(l);
   });
   drawFestival();
+  drawGrow();
 
   // 站牌超出畫面時，用左右箭頭看其他站
   const arrows = [["prev", -1], ["next-stops", 1]].map(([id, dir]) => {

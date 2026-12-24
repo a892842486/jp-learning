@@ -456,6 +456,12 @@ body:has(.player[hidden]):has(.install-tip) { padding-bottom: 110px; }
   background: var(--panel);
 }
 
+/* 聽和跟讀的累積進度，滿了就撿到一根紅蘿蔔 */
+.grow { position: absolute; inset: -2px 0 auto; height: 3px; background: #ea8a3f; transform: scaleX(0); transform-origin: left; transition: transform .4s; pointer-events: none; }
+.pop { border: 1px solid var(--line); position: absolute; left: 50%; bottom: 100%; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: var(--panel); color: var(--accent); pointer-events: none; animation: pop 1.6s ease-out both; }
+.player .pop svg { width: 20px; height: 20px; }
+@keyframes pop { from { opacity: 0; transform: translate(-50%, 8px); } 15%, 70% { opacity: 1; transform: translate(-50%, -10px); } to { opacity: 0; transform: translate(-50%, -22px); } }
+
 #trail { display: block; width: 100%; max-width: 768px; height: 56px; margin: 0 auto 6px; image-rendering: pixelated; }
 #trail[hidden] { display: none; }
 
