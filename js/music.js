@@ -1,13 +1,14 @@
 // 背景音樂：像風一樣，來一小段、停一陣子再來。全部是這個網站自己的曲子，用程式合成，不需要音檔。
 // 想改大小聲改 VOLUME；想改休息多久改 REST（秒，最短和最長）。
-window.Music = function (on, isNight, makeContext) {
+// song 是歌名（一直放那一首）、"random"（隨機）或空字串（靜音）
+window.Music = function (song, isNight, makeContext) {
   const VOLUME = .8, REST = [14, 32], HUSHED = .1;
   const AC = window.AudioContext || window.webkitAudioContext;
   let loud = 1, ctx = null, master = null, duck = null, room = null, piece = null;
   let nextAt = 0, last = -1, quiet = 0;
 
   function ready() {
-    if (!on || !AC || document.hidden) return false;
+    if (!song || !AC || document.hidden) return false;
     if (!ctx) {
       try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { }
       ctx = makeContext ? makeContext() : new AC();
@@ -17,20 +18,21 @@ window.Music = function (on, isNight, makeContext) {
       duck.connect(master).connect(ctx.destination);
       room = Music.room(ctx, duck);
       nextAt = ctx.currentTime + 1.5;
-      setInterval(tick, 500);
+      setInterval(tick, 250);
     }
     if (ctx.state !== "running") ctx.resume();
     return true;
   }
   function tick() {
-    if (!on || document.hidden) return;
+    if (!song || document.hidden) return;
     if (ctx.state !== "running") { ctx.resume(); return; }  // iPhone 唸完語音、接完電話後要叫醒
     if (ctx.currentTime < nextAt) return;
-    // 白天和夜晚各有幾首，不連續放同一首
+    const chosen = Music.TUNES.findIndex(t => t.name === song);
+    // 隨機：白天和夜晚各有幾首，不連續放同一首
     // 主題曲（theme）白天晚上都會出現，打開網站第一首一定是主題曲：白天「出發」，晚上「散場後」
     const night = isNight();
     const pool = Music.TUNES.map((t, i) => i).filter(i => { const t = Music.TUNES[i]; return last < 0 ? t.theme && t.night === night : (t.theme || t.night === night) && i !== last; });
-    last = pool[Math.floor(Math.random() * pool.length)];
+    last = chosen < 0 ? pool[Math.floor(Math.random() * pool.length)] : chosen;
     piece = ctx.createGain();
     piece.connect(room);
     const at = ctx.currentTime + .1;
@@ -40,6 +42,14 @@ window.Music = function (on, isNight, makeContext) {
     node.gain.cancelScheduledValues(ctx.currentTime);
     node.gain.setTargetAtTime(to, ctx.currentTime, sec / 3);
   };
+  // 正在放的那首很快地淡掉
+  function cut() {
+    const old = piece;
+    piece = null;
+    if (!old) return;
+    glide(old, 0, .4);
+    setTimeout(() => old.disconnect(), 700);
+  }
   document.addEventListener("visibilitychange", () => {
     if (!ctx) return;
     if (document.hidden) ctx.suspend(); else ready();
@@ -57,22 +67,13 @@ window.Music = function (on, isNight, makeContext) {
     // 1 是原本的音量，2 是最大聲。耳朵對音量的感覺不是照倍數，所以多乘一次
     volume(v) {
       loud = v ** 1.4;
-      if (ctx && on) glide(master, VOLUME * loud, .15);
+      if (ctx && song) glide(master, VOLUME * loud, .15);
     },
     set(v) {
-      on = v;
-      if (on) {
-        const old = ctx;
-        if (!ready()) return;
-        glide(master, VOLUME * loud, .3);
-        if (old) nextAt = ctx.currentTime + .3;
-      } else if (ctx) {
-        glide(master, 0, .5);
-        const old = piece;
-        piece = null;
-        nextAt = Infinity;
-        setTimeout(() => { if (old) old.disconnect(); if (!on) ctx.suspend(); }, 700);
-      }
+      song = v;
+      if (ctx) cut();
+      if (song && ready()) nextAt = ctx.currentTime + .5;
+      else if (ctx) setTimeout(() => { if (!song) ctx.suspend(); }, 800);
     }
   };
 };

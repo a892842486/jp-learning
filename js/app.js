@@ -62,7 +62,7 @@
     naps.title = "午睡券：漏一天自動用一張，打卡一天補一張";
     const purse = h("span", "purse");
     purse.innerHTML = CARROT;
-    purse.append(String(closet.wallet()));
+    purse.append(h("span", "", String(closet.wallet())));
     purse.title = "可以用的紅蘿蔔";
     naps.append(row, purse);
     const head = h("div", "streak-head");
@@ -455,6 +455,7 @@
   const ICONS = {
     speaker: '<path fill="#8d99a5" d="M1 6h3v4H1z"/><path fill="currentColor" d="M4 5h1v6H4zM5 4h1v8H5zM6 3h1v10H6zM7 2h1v12H7z"/>',
     note: '<path fill="currentColor" d="M5 2h8v2H7v7H5zM11 4h2v6h-2z"/><path fill="#e58aa5" d="M3 10h4v3H6v1H3v-1H2v-2h1zM9 9h4v3h-1v1H9v-1H8v-2h1z"/>',
+    shuffle: '<path fill="currentColor" d="M1 4h4v2H1zM5 6h2v2H5zM7 8h2v2H7zM9 10h2v2H9z"/><path fill="#e58aa5" d="M1 10h4v2H1zM5 8h2v2H5zM7 6h2v2H7zM9 4h2v2H9z"/><path fill="#f0c04a" d="M11 2h2v2h2v2h-2v2h-2zM11 8h2v2h2v2h-2v2h-2z"/>',
     rest: '<path fill="currentColor" d="M4 3h5v2H6v6H4z"/><path fill="#8d99a5" d="M2 10h4v3H5v1H2v-1H1v-2h1z"/>',
     cafe: '<path fill="#fffbe0" d="M3 7h8v5h-1v1H4v-1H3zM11 8h2v3h-2v-1h1V9h-1z"/><path fill="#8a5a3c" d="M4 7h6v1H4z"/><path fill="#b9c4d6" d="M2 14h10v1H2zM5 3h1v2H5zM8 2h1v3H8z"/>',
     library: '<path fill="#fffbe0" d="M2 4h5v8H2zM9 4h5v8H9z"/><path fill="#8a5a3c" d="M1 5h1v8h12V5h1v9H1zM7 5h2v8H7z"/><path fill="#8d99a5" d="M3 6h3v1H3zM3 8h3v1H3zM10 6h3v1h-3zM10 8h3v1h-3z"/>',
@@ -483,14 +484,17 @@
   Bunny.onStep(sound.step);
 
   /* ---------- 背景音樂：一陣一陣的，跟音效分開開關 ---------- */
-  let musicOn = load("jp-music") !== "off";
-  const music = Music(musicOn, () => isDark()), musicBtn = $("music");
+  // 點一下換一首：主題曲、其他小曲、隨機、靜音。預設隨機（以前存的 on 也算隨機）
+  const SONGS = [...Music.TUNES.filter(t => t.theme), ...Music.TUNES.filter(t => !t.theme)].map(t => t.name).concat("random", "");
+  let song = load("jp-music") === "off" ? "" : SONGS.includes(load("jp-music")) ? load("jp-music") : "random";
+  const music = Music(song, () => isDark()), musicBtn = $("music");
   const drawMusic = () => {
-    musicBtn.innerHTML = pixel(musicOn ? ICONS.note : ICONS.rest + ICONS.mute) + "音樂";
-    musicBtn.setAttribute("aria-label", musicOn ? "音樂：開" : "音樂：關");
-    musicBtn.classList.toggle("off", !musicOn);
+    const name = song === "random" ? "隨機" : song || "靜音";
+    musicBtn.innerHTML = pixel(song === "random" ? ICONS.shuffle : song ? ICONS.note : ICONS.rest + ICONS.mute) + name;
+    musicBtn.setAttribute("aria-label", "音樂：" + name);
+    musicBtn.classList.toggle("off", !song);
   };
-  musicBtn.addEventListener("click", () => { musicOn = !musicOn; save("jp-music", musicOn ? "on" : "off"); music.set(musicOn); drawMusic(); drawVolume(); });
+  musicBtn.addEventListener("click", () => { song = SONGS[(SONGS.indexOf(song) + 1) % SONGS.length]; save("jp-music", song || "off"); music.set(song); drawMusic(); drawVolume(); });
   drawMusic();
   document.addEventListener("click", music.wake);
 
@@ -509,7 +513,7 @@
   document.addEventListener("click", ambience.wake);
 
   /* ---------- 大小聲：正在放的才出現拉桿，50 是原本的音量 ---------- */
-  const volumes = [["music", "音樂", ICONS.note, music, () => musicOn], ["noise", "白噪音", ICONS.calm, ambience, () => noise]].map(([id, name, icon, player, playing]) => {
+  const volumes = [["music", "音樂", ICONS.note, music, () => song], ["noise", "白噪音", ICONS.calm, ambience, () => noise]].map(([id, name, icon, player, playing]) => {
     const label = h("label", "volume"), input = h("input"), key = "jp-" + id + "-volume", saved = load(key);
     input.type = "range";
     input.min = 5; input.max = 100;
@@ -523,7 +527,7 @@
     $("volumes").append(label);
     return () => { label.hidden = !playing(); };
   });
-  const drawVolume = () => { volumes.forEach(draw => draw()); $("volumes").hidden = !musicOn && !noise; };
+  const drawVolume = () => { volumes.forEach(draw => draw()); $("volumes").hidden = !song && !noise; };
   drawVolume();
   // 所有按鈕和連結共用；own-sound 有自己的聲音
   document.addEventListener("click", unlock);

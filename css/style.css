@@ -149,21 +149,24 @@ button, select {
 }
 
 #streak { display: grid; gap: 12px; padding-left: 6px; }
-.streak-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* 上排和下面的一週共用七欄，臉、午睡券、紅蘿蔔才會剛好在日期正上方 */
+.streak-head { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: center; gap: 0 2px; }
 
 .face { width: 28px; height: 28px; flex: none; }
 .face.stub { width: 42px; }
 .face.none { color: var(--line); }
-.streak-main { display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; text-align: left; line-height: 1.4; }
-.streak-main .face { width: 56px; height: 56px; }
+.streak-main { display: grid; grid-column: 1 / 5; grid-template-columns: subgrid; align-items: center; padding: 0; border: 0; background: none; text-align: left; line-height: 1.4; }
+.streak-main .face { justify-self: center; width: 56px; height: 56px; }
+.streak-main > span { grid-column: 2 / -1; padding-left: 6px; }
+.streak-main .sub { white-space: normal; }
 .streak-main strong { display: block; font-size: 1.35rem; }
 .streak-main, .closet-open { white-space: nowrap; }
-.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 0; padding: 0; list-style: none; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin: 0; padding: 0; list-style: none; }
 .week li { display: grid; justify-items: center; color: var(--sub); font-size: .85rem; line-height: 1.5; }
 .week .now { color: var(--accent); font-weight: 700; }
-.naps { display: flex; align-items: center; gap: 14px; }
-.tickets { display: flex; gap: 8px; }
-.ticket { width: 60px; height: 36px; flex: none; transition: rotate .15s; }
+.naps { display: grid; grid-column: 5 / 8; grid-template-columns: subgrid; align-items: center; justify-items: center; }
+.tickets { display: grid; grid-column: span 2; grid-template-columns: subgrid; justify-items: center; justify-self: stretch; }
+.ticket { width: 60px; max-width: 100%; height: auto; aspect-ratio: 5 / 3; flex: none; transition: rotate .15s; }
 .ticket:nth-child(odd):hover { rotate: -4deg; }
 .ticket:nth-child(even):hover { rotate: 4deg; }
 .ticket.used { color: var(--sub); opacity: .5; }
@@ -520,6 +523,9 @@ body:has(.player[hidden]) { padding-bottom: 60px; }
   color: var(--ink);
 }
 
+/* 平板：控制板改成上下排，七欄才夠寬 */
+@media (max-width: 860px) { .streak { grid-template-columns: 1fr; gap: 12px; } }
+
 /* ===== 手機：字小一號、間距收緊，播放列只佔一行 ===== */
 @media (max-width: 600px) {
   body { padding-bottom: 110px; font-size: 1rem; line-height: 1.6; }
@@ -538,18 +544,17 @@ body:has(.player[hidden]) { padding-bottom: 60px; }
 
   .streak { grid-template-columns: 1fr; gap: 8px; margin-top: 8px; padding: 10px 12px; }
   #streak { gap: 6px; padding: 0; }
-  .streak-head { flex-wrap: wrap; }
-  .streak-main { gap: 8px; }
+  .streak-main { grid-column: 1 / 6; }
   .streak-main .face { width: 36px; height: 36px; }
   .streak-main strong { font-size: 1.1rem; }
   .streak-main .sub { font-size: .88rem; }
-  .tickets { gap: 4px; }
-  .ticket { width: 45px; height: 27px; }
+  .streak-main > span { padding-left: 2px; }
+  .ticket { width: 45px; }
   .week .face { width: 22px; height: 22px; }
   .week .stub { width: 33px; }
   .week li { font-size: .75rem; line-height: 1.35; }
-  .naps { flex-direction: column; align-items: end; gap: 2px; }
-  .purse { font-size: .9rem; }
+  .naps { grid-column: 6 / 8; row-gap: 2px; }
+  .purse { display: grid; grid-column: span 2; grid-template-columns: subgrid; align-items: center; justify-items: center; justify-self: stretch; font-size: .9rem; }
   .purse svg { width: 15px; height: 15px; }
   .doors { gap: 6px; }
   .closet-open { gap: 2px; padding: 4px 2px 5px; font-size: .85rem; }
@@ -592,7 +597,6 @@ body:has(.player[hidden]) { padding-bottom: 60px; }
 
 @media (max-width: 374px) {
   .streak-main .face { width: 34px; height: 34px; }
-  .ticket { width: 40px; height: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
