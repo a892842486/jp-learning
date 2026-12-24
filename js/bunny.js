@@ -254,6 +254,15 @@
   }
 
   /* ---------- 午睡券：兔兔蓋著被子睡覺，右邊是月亮票根；have = false 是用掉的空位 ---------- */
+  // 用掉的午睡券：縮小版，右邊被剪票口剪了一個洞，蓋在那一天上
+  function stub() {
+    const box = (x, y, w, h, col) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}"/>`;
+    const d = '<path fill="#6d659c" fill-rule="evenodd" d="M1 1h22v5h-1v4h1v5H1v-5h1V6H1zM18 6v1h-1v2h1v1h2V9h1V7h-1V6z"/>'
+      + [2, 5, 8, 11].map(y => box(15, y, 1, 2, "#a9a1d6")).join("")
+      + box(4, 3, 2, 4, "#f2d9bd") + box(10, 3, 2, 4, "#f2d9bd") + box(4, 4, 1, 2, "#d89991") + box(11, 4, 1, 2, "#d89991")
+      + box(3, 6, 10, 7, "#f2d9bd") + box(4, 8, 8, 4, "#fff0db") + box(4, 9, 2, 1, "#45364c") + box(10, 9, 2, 1, "#45364c") + box(7, 10, 2, 1, "#d88f8c");
+    return `<svg class="face stub" viewBox="0 0 24 16" shape-rendering="crispEdges" aria-hidden="true">${d}</svg>`;
+  }
   function ticket(have) {
     const box = (x, y, w, h, col) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}"/>`;
     const shape = "M1 0h38v1h1v8h-1v1h-1v4h1v1h1v8h-1v1H1v-1H0v-8h1v-1h1v-4H1V9H0V1h1z";  // 兩側有缺口的票
@@ -662,5 +671,5 @@
 
   const HANAMARU = '<svg class="hanamaru" viewBox="0 0 40 40" role="img" aria-label="花丸" fill="none" stroke="#d0493a" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="20" r="17.5" fill="#fffdf6" stroke="none"/><path d="M20 20c2-3 6 0 4 4s-10 3-10-4 9-11 14-5 2 15-7 15"/><path d="M12 10a5 5 0 0 1 8-3 5 5 0 0 1 9 2 5 5 0 0 1 5 8 5 5 0 0 1-1 9 5 5 0 0 1-7 6 5 5 0 0 1-10 1 5 5 0 0 1-8-5 5 5 0 0 1-2-9 5 5 0 0 1 6-9z"/></svg>';
 
-  window.Bunny = { write, dress(look) { wear = look; }, onStep(f) { stepSound = f; }, name: () => kindOf(wear).name, portrait, street, shop, trail, counter, face, ticket, HANAMARU };
+  window.Bunny = { write, dress(look) { wear = look; }, onStep(f) { stepSound = f; }, name: () => kindOf(wear).name, portrait, street, shop, trail, counter, face, ticket, stub, HANAMARU };
 })();

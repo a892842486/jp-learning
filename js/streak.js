@@ -7,6 +7,8 @@ window.Streak = function (saved) {
 
   // last 是最後結算到哪一天，日期都是「第幾天」的整數
   const s = Object.assign({ count: 0, best: 0, last: null, naps: MAX_NAPS, asleep: false, days: [], napped: [] }, saved);
+  // used 是用午睡券抵掉的日子；舊紀錄沒有這一欄，醒著就代表漏掉的都抵掉了
+  if (!s.used) s.used = s.asleep ? [] : s.napped.slice();
   if (s.best > s.count) { s.count = s.best; s.asleep = true; }  // 舊版歸零過的連勝，也能叫醒
 
   // 把上次到昨天之間漏掉的日子結算掉
@@ -14,8 +16,12 @@ window.Streak = function (saved) {
     if (s.last === null) return;
     const missed = today - s.last - 1;
     if (missed <= 0) return;
-    for (let d = Math.max(s.last + 1, today - 7); d < today; d++) s.napped.push(d);
+    for (let d = Math.max(s.last + 1, today - 7); d < today; d++) {
+      s.napped.push(d);
+      if (d - s.last <= s.naps) s.used.push(d);  // 先漏的先用券，券用完的日子兔兔就睡著了
+    }
     s.napped = s.napped.slice(-60);
+    s.used = s.used.slice(-60);
     if (missed > s.naps) s.asleep = true;
     s.naps = Math.max(0, s.naps - missed);
     s.last = today - 1;
@@ -43,7 +49,7 @@ window.Streak = function (saved) {
     settle(today);
     const week = [];
     for (let d = today - 6; d <= today; d++) {
-      week.push({ name: "四五六日一二三"[d % 7], today: d === today, state: s.days.includes(d) ? "done" : s.napped.includes(d) ? "nap" : "" });
+      week.push({ name: "四五六日一二三"[d % 7], today: d === today, state: s.days.includes(d) ? "done" : s.used.includes(d) ? "ticket" : s.napped.includes(d) ? "nap" : "" });
     }
     return { count: s.count, naps: s.naps, asleep: s.asleep, done: s.days.includes(today), week };
   }

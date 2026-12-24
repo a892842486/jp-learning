@@ -124,10 +124,23 @@ window.Closet = function ({ h, load, save, earned, carrot, sound, onChange }) {
     SHELF.slice(TABS[tab][1], TABS[tab][2]).forEach(({ kind, name, items, sets }) => {
       const grid = h("div", sets ? "sets" : "clothes");
       if (sets) sets.forEach(([title, body, head]) => {
-        const box = h("div", "set"), both = h("button", "set-try own-sound", `${title}：整套試穿`);
+        const box = h("div", "set"), on = trying.body === body[0] && trying.head === head[0];
+        const both = h("button", "set-try own-sound", `${title}：${on ? "脫下整套" : "整套試穿"}`);
         both.type = "button";
         both.dataset.id = "set-" + body[0];
+        both.setAttribute("aria-pressed", on);
         both.addEventListener("click", () => {
+          if (on) {  // 再點一次，兩件一起脫下
+            [["body", body[0]], ["head", head[0]]].forEach(([k, id]) => {
+              trying = change(k, id);
+              if (state.wear[k] === id) { state.wear = { ...state.wear }; delete state.wear[k]; }
+            });
+            picked = [];
+            store();
+            apply();
+            sound.wear();
+            return again("set-" + body[0]);
+          }
           trying = { ...trying, body: body[0], head: head[0] };
           picked = [["body", body], ["head", head]].map(([k, [id, label, price]]) => ({ kind: k, id, label, price }));
           wearOwned();
@@ -157,7 +170,7 @@ window.Closet = function ({ h, load, save, earned, carrot, sound, onChange }) {
       });
       foot.append(buy);
     } else {
-      foot.append(h("p", "sub", "點一件試穿看看，試穿不用紅蘿蔔。再點一次可以脫下。"));
+      foot.append(h("p", "sub", "點一件或整套試穿，不用紅蘿蔔。再點一次就脫下。"));
     }
     dialog.replaceChildren(top, mirror, tabs, shelf, foot);
     shelf.scrollTop = at;

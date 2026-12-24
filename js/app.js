@@ -31,7 +31,7 @@
   // 在那一站說得越多次，店就越熱鬧
   function drawFestival() { street.festival(lessons.map(decor.stage)); }
 
-  const STATE = { done: "打卡了", nap: "午睡", "": "沒有打卡" };
+  const STATE = { done: "打卡了", ticket: "用了午睡券", nap: "午睡", "": "沒有打卡" };
   function drawStreak() {
     const v = roleplay.streak(), box = $("streak");
     const btn = h("button", "streak-main");
@@ -48,7 +48,7 @@
     const week = h("ol", "week");
     v.week.forEach(d => {
       const li = h("li", d.today ? "now" : "");
-      li.innerHTML = Bunny.face(d.state);
+      li.innerHTML = d.state === "ticket" ? Bunny.stub() : Bunny.face(d.state);
       li.firstElementChild.setAttribute("role", "img");
       li.firstElementChild.setAttribute("aria-label", STATE[d.state] || STATE[""]);
       li.append(h("span", "", d.today ? "今" : d.name));
