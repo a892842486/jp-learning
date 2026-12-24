@@ -68,7 +68,7 @@
     const head = h("div", "streak-head");
     head.append(btn, naps);
     box.replaceChildren(head, week);
-    Bunny.portrait($("me"));
+    centered($("me"));
   }
 
   /* ---------- 小工具 ---------- */
@@ -434,6 +434,23 @@
     }
   });
 
+  // 衣櫃按鈕上的兔兔：不管穿什麼、尾巴多長，都放在格子正中間
+  function centered(canvas) {
+    const c = h("canvas");
+    Bunny.portrait(c);
+    const { width: W, height: H } = c, px = c.getContext("2d").getImageData(0, 0, W, H).data;
+    let sum = 0, count = 0, top = H, bottom = 0;
+    for (let i = 3; i < px.length; i += 4) {
+      if (!px[i]) continue;
+      const y = Math.floor((i >> 2) / W);
+      sum += (i >> 2) % W + .5; count++;
+      top = Math.min(top, y); bottom = Math.max(bottom, y + 1);
+    }
+    // 左右看重心（尾巴、背包很輕，不該把身體推到旁邊），上下看頭尾
+    canvas.width = W; canvas.height = H;
+    canvas.getContext("2d").drawImage(c, Math.round(W / 2 - sum / count), Math.round((H - top - bottom) / 2));
+  }
+
   /* ---------- 控制板上的小圖 ---------- */
   const ICONS = {
     speaker: '<path fill="#8d99a5" d="M1 6h3v4H1z"/><path fill="currentColor" d="M4 5h1v6H4zM5 4h1v8H5zM6 3h1v10H6zM7 2h1v12H7z"/>',
@@ -473,7 +490,7 @@
     musicBtn.setAttribute("aria-label", musicOn ? "音樂：開" : "音樂：關");
     musicBtn.classList.toggle("off", !musicOn);
   };
-  musicBtn.addEventListener("click", () => { musicOn = !musicOn; save("jp-music", musicOn ? "on" : "off"); music.set(musicOn); drawMusic(); });
+  musicBtn.addEventListener("click", () => { musicOn = !musicOn; save("jp-music", musicOn ? "on" : "off"); music.set(musicOn); drawMusic(); drawVolume(); });
   drawMusic();
   document.addEventListener("click", music.wake);
 
@@ -487,9 +504,27 @@
     noiseBtn.setAttribute("aria-label", "白噪音：" + (name || "關"));
     noiseBtn.classList.toggle("off", !noise);
   };
-  noiseBtn.addEventListener("click", () => { noise = NOISES[(NOISES.indexOf(noise) + 1) % NOISES.length]; save("jp-noise", noise); ambience.set(noise); drawNoise(); });
+  noiseBtn.addEventListener("click", () => { noise = NOISES[(NOISES.indexOf(noise) + 1) % NOISES.length]; save("jp-noise", noise); ambience.set(noise); drawNoise(); drawVolume(); });
   drawNoise();
   document.addEventListener("click", ambience.wake);
+
+  /* ---------- 大小聲：正在放的才出現拉桿，50 是原本的音量 ---------- */
+  const volumes = [["music", "音樂", ICONS.note, music, () => musicOn], ["noise", "白噪音", ICONS.calm, ambience, () => noise]].map(([id, name, icon, player, playing]) => {
+    const label = h("label", "volume"), input = h("input"), key = "jp-" + id + "-volume", saved = load(key);
+    input.type = "range";
+    input.min = 5; input.max = 100;
+    input.value = saved || 50;
+    input.setAttribute("aria-label", name + "大小聲");
+    label.innerHTML = pixel(icon);
+    label.append(input);
+    const apply = () => { player.volume(input.value / 50); input.style.setProperty("--at", (input.value - 5) / .95 + "%"); };
+    input.addEventListener("input", () => { apply(); save(key, input.value); });
+    apply();
+    $("volumes").append(label);
+    return () => { label.hidden = !playing(); };
+  });
+  const drawVolume = () => { volumes.forEach(draw => draw()); $("volumes").hidden = !musicOn && !noise; };
+  drawVolume();
   // 所有按鈕和連結共用；own-sound 有自己的聲音
   document.addEventListener("click", unlock);
   document.addEventListener("click", e => { const b = e.target.closest("button, a, summary, input[type=checkbox]"); if (!b || b.classList.contains("own-sound")) return;

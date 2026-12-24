@@ -1,10 +1,10 @@
 // 白噪音：跟背景音樂分開，一直輕輕地放。全部用程式合成，不需要音檔。
 // 想改大小聲改 VOLUME；想加一種就在 Ambience.KINDS 多寫一個。
 window.Ambience = function (kind, makeContext) {
-  const VOLUME = .5, HUSHED = .3;
+  const VOLUME = .9, HUSHED = .3;
   const AC = window.AudioContext || window.webkitAudioContext;
   const made = {};  // 做過的聲音留著，切回來不用重做
-  let ctx = null, duck = null, now = null, quiet = 0, idle = 0;
+  let loud = 1, ctx = null, duck = null, now = null, quiet = 0, idle = 0;
 
   function ready() {
     if (!kind || !AC || document.hidden) return;
@@ -44,7 +44,7 @@ window.Ambience = function (kind, makeContext) {
     source.connect(gain).connect(duck);
     source.start(0, Math.random() * source.buffer.duration);
     now = { kind, source, gain };
-    glide(gain, VOLUME, 1.5);
+    glide(gain, VOLUME * loud, 1.5);
   }
   document.addEventListener("visibilitychange", () => {
     if (!ctx) return;
@@ -59,6 +59,11 @@ window.Ambience = function (kind, makeContext) {
       if (!ctx) return;
       if (v) glide(duck, HUSHED, .3);
       else quiet = setTimeout(() => glide(duck, 1, 2), 2000);
+    },
+    // 1 是原本的音量，2 是最大聲
+    volume(v) {
+      loud = v ** 1.4;
+      if (now) glide(now.gain, VOLUME * loud, .15);
     },
     // 空字串是關掉
     set(v) {
