@@ -45,14 +45,12 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 20px;
+  padding-top: 16px;
+  max-width: 914px;
 }
 
-.top-tools .ghost { white-space: nowrap; }
-.top-tools { display: flex; flex: none; gap: 8px; }
-
-h1 { font-size: 1.6rem; line-height: 1.4; margin: 0; }
-h1 small { display: block; color: var(--sub); font-size: .95rem; font-weight: 400; }
+h1 { font-size: 1.4rem; line-height: 1.4; margin: 0; }
+h1 small { margin-left: 14px; color: var(--sub); font-size: .95rem; font-weight: 400; }
 h2 { font-size: 1.35rem; margin: 48px 0 14px; }
 h3 { font-size: 1.1rem; margin: 34px 0 12px; color: var(--accent); }
 
@@ -74,7 +72,6 @@ button, select {
   color: var(--sub);
   font-size: .95rem;
 }
-@media (max-width: 480px) { .top-tools .ghost { padding: 4px 10px; } }
 
 /* ===== 兔兔街：上面是像素街景，下面是課名與紅蘿蔔 ===== */
 .street {
@@ -90,7 +87,7 @@ button, select {
 .street::-webkit-scrollbar { display: none; }
 .street.dragging, .street.dragging * { cursor: grabbing; user-select: none; }
 
-.street-box { position: relative; width: min(100% - 32px, 882px); margin: 18px auto 0; }
+.street-box { position: relative; width: min(100% - 32px, 882px); margin: 12px auto 0; }
 .street-box .street { width: 100%; margin: 0; }
 .arrow { position: absolute; top: 70px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--accent); }
 .arrow:hover { border-color: var(--accent); }
@@ -137,11 +134,11 @@ button, select {
 .plus { position: absolute; right: 0; bottom: 100%; color: var(--accent); font-style: normal; opacity: 0; animation: plus .9s ease-out; }
 @keyframes plus { from { opacity: 1; translate: 0 14px; } 70% { opacity: 1; } to { opacity: 0; translate: 0 -4px; } }
 
-/* ===== 兔兔連勝 ===== */
-/* 左邊是連勝（上：天數和午睡券，下：這一週），右邊是衣櫃 */
+/* ===== 控制板 ===== */
+/* 左邊是連勝（上：天數、午睡券和紅蘿蔔，下：這一週），右邊是四顆按鈕；手機改成上下排 */
 .streak {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 250px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: 24px;
   width: min(100% - 32px, 882px);
   margin: 12px auto 0;
@@ -174,27 +171,33 @@ button, select {
 .checkin .face { width: 48px; height: 48px; }
 .checkin strong, .checkin .sub { display: block; color: var(--ink); }
 
-/* ===== 兔兔衣櫃 ===== */
+/* 四顆按鈕大小一樣，圖都放在同樣大的格子裡，字才會對齊 */
+.doors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .closet-open {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  padding: 8px 14px;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 4px;
   border: 1px solid transparent;
   border-radius: 12px;
   background: var(--me);
-  text-align: left;
-  line-height: 1.5;
+  font-size: .95rem;
+  line-height: 1.3;
 }
-
-.doors { display: grid; gap: 8px; }
-.closet-open canvas { flex: none; width: 58px; height: 56px; image-rendering: pixelated; }
-.closet-open #lamp { width: 40px; margin: 0 9px; }
-.closet-open strong { display: block; }
-
 .closet-open:hover { border-color: var(--accent); }
-.closet-open strong { font-size: 1.1rem; }
+.closet-open.off { color: var(--sub); }
+.icon { display: grid; place-items: center; width: 100%; height: 56px; }
+.icon canvas { image-rendering: pixelated; }
+.icon #me { width: 58px; height: 56px; }
+.icon #lamp { width: 36px; height: 52px; }
+.icon svg { width: 40px; height: 40px; }
+.purse { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; line-height: 1.3; }
+.purse svg { width: 18px; height: 18px; }
+
+/* ===== 兔兔衣櫃 ===== */
 .got, .wallet { display: inline-flex; align-items: center; gap: 6px; }
 .wallet svg, .cloth svg { width: 16px; height: 16px; }
 
@@ -255,17 +258,19 @@ button, select {
 .stop .hanamaru { position: absolute; top: 6px; right: 10px; }
 
 /* ===== 課程開頭 ===== */
-.scene { margin: 32px 0 0; }
-.scene h2 { margin: 0; font-size: 1.7rem; line-height: 1.4; }
-.scene .jpt { margin: 2px 0 0; color: var(--accent); }
-.scene .where { margin: 8px 0 0; color: var(--sub); max-width: 36em; }
+.scene { margin: 18px 0 0; }
+.scene { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; } /* 中文、日文標題放得下就同一行 */
+.scene h2 { margin: 0; font-size: 1.5rem; line-height: 1.4; }
+.scene .jpt { margin: 0; color: var(--accent); }
+.scene .where { flex-basis: 100%; margin: 4px 0 0; color: var(--sub); font-size: 1rem; line-height: 1.6; }
 
 /* 分頁：往下滑時留在畫面上方 */
-.tabs.pages { position: sticky; top: 0; z-index: 1; margin: 18px 0 20px; padding: 8px 0; border: 0; background: var(--bg); }
+.tabs.pages { position: sticky; top: 0; z-index: 1; margin: 8px 0 12px; padding: 8px 0; border: 0; background: var(--bg); }
 
 /* ===== 換你開口：關卡清單 ===== */
 .lead { margin: 0 0 14px; color: var(--sub); }
 .levels h3 { margin: 24px 0 8px; }
+.levels h3:first-child { margin-top: 0; }
 .levels ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 
 .level {
@@ -511,17 +516,16 @@ body:has(.player[hidden]) { padding-bottom: 60px; }
   body { padding-bottom: 110px; font-size: 1rem; line-height: 1.6; }
   .wide { display: none; }
 
-  .top { padding-top: 10px; }
-  h1 { font-size: 1.15rem; }
+  .top { padding-top: 6px; }
+  h1 { font-size: 1rem; }
   h1 small { display: none; }
   h3 { margin: 22px 0 8px; font-size: 1.02rem; }
-  .top-tools .ghost { min-height: 40px; padding: 0 12px; font-size: .88rem; }
 
   .street-box { margin-top: 8px; }
   .street-in { --shop: 132px; }
   .stop > span { padding: 0 6px; }
   .stop .no { margin-top: 4px; font-size: .8rem; }
-  .stop .name { margin-bottom: 8px; font-size: .95rem; }
+  .stop .name { margin-bottom: 6px; font-size: .95rem; }
 
   .streak { grid-template-columns: 1fr; gap: 8px; margin-top: 8px; padding: 10px 12px; }
   #streak { gap: 6px; padding: 0; }
@@ -535,22 +539,27 @@ body:has(.player[hidden]) { padding-bottom: 60px; }
   .week .face { width: 22px; height: 22px; }
   .week .stub { width: 33px; }
   .week li { font-size: .75rem; line-height: 1.35; }
-  .doors { grid-template-columns: 1fr 1fr; }
-  .closet-open { justify-content: start; gap: 8px; padding: 4px 8px; }
-  .closet-open > span { line-height: 1.35; }
-  .closet-open .got { font-size: .85rem; gap: 4px; }
-  .closet-open #lamp { width: 28px; margin: 0 4px; }
-  .closet-open canvas { width: 41px; height: 40px; }
-  .closet-open strong { font-size: 1rem; }
-  .closet-open .wallet { font-size: .9rem; }
+  .naps { flex-direction: column; align-items: end; gap: 2px; }
+  .purse { font-size: .9rem; }
+  .purse svg { width: 15px; height: 15px; }
+  .doors { gap: 6px; }
+  .closet-open { gap: 2px; padding: 4px 2px 5px; font-size: .85rem; }
+  .icon { height: 38px; }
+  .icon #me { width: 39px; height: 38px; }
+  .icon #lamp { width: 25px; height: 36px; }
+  .icon svg { width: 28px; height: 28px; }
 
-  .scene { margin-top: 16px; }
-  .scene h2 { font-size: 1.25rem; }
+  .scene { margin-top: 10px; }
+  .scene h2 { font-size: 1.2rem; }
+  .scene .where { font-size: .92rem; line-height: 1.5; }
+  .tabs.pages { margin: 4px 0 8px; }
   .tabs button { min-height: 40px; padding: 2px; font-size: .95rem; }
   .say { font-size: 1.1rem; }
   .chat .say { font-size: 1.05rem; }
   .chat .zh { font-size: .88rem; }
   .level { min-height: 0; padding: 8px 12px; }
+  .levels h3 { margin: 18px 0 0; }
+  .levels .lead { margin: 0 0 8px; font-size: .92rem; }
 
   .stage { width: 100%; height: 100dvh; border: 0; border-radius: 0; }
 
@@ -580,6 +589,3 @@ body:has(.player[hidden]) { padding-bottom: 60px; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
-
-/* 很窄的手機：衣櫃和祭典上下排 */
-@media (max-width: 350px) { .doors { grid-template-columns: 1fr; } }

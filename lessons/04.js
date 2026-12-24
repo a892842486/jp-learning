@@ -2,7 +2,8 @@
 window.LESSONS = window.LESSONS || [];
 window.LESSONS.push({
   id: 4,
-  title: "超市熟食與折扣購物",
+  title: "超市熟食與折扣購物",  // short 是街上站牌的短名字
+  short: "熟食與半額",
   jpTitle: "スーパーの惣菜・割引商品",
   shop: "sozai",
   scene: "傍晚你到超市熟食區挑便當，看到半價貼紙，確認食用期限後去結帳。",

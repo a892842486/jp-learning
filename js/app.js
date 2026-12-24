@@ -60,11 +60,14 @@
     row.setAttribute("aria-label", `午睡券還有 ${v.naps} 張，最多 ${v.max} 張`);
     for (let i = 0; i < v.max; i++) row.insertAdjacentHTML("beforeend", Bunny.ticket(i < v.naps));
     naps.title = "午睡券：漏一天自動用一張，打卡一天補一張";
-    naps.append(row);
+    const purse = h("span", "purse");
+    purse.innerHTML = CARROT;
+    purse.append(String(closet.wallet()));
+    purse.title = "可以用的紅蘿蔔";
+    naps.append(row, purse);
     const head = h("div", "streak-head");
     head.append(btn, naps);
     box.replaceChildren(head, week);
-    $("wallet").textContent = closet.wallet();
     Bunny.portrait($("me"));
   }
 
@@ -364,7 +367,7 @@
     });
 
     // 開口練習
-    page.speak.append(h("p", "lead", "對方會先開口問你。先自己說出來，再對答案。"), roleplay.list(lesson));
+    page.speak.append(roleplay.list(lesson));
 
     // 對話
     let chat = null, speaker = "";
@@ -427,10 +430,25 @@
     }
   });
 
+  /* ---------- 控制板上的小圖 ---------- */
+  const ICONS = {
+    speaker: '<path fill="#8d99a5" d="M1 6h3v4H1z"/><path fill="currentColor" d="M4 5h1v6H4zM5 4h1v8H5zM6 3h1v10H6zM7 2h1v12H7z"/>',
+    wave: '<path fill="#f0c04a" d="M10 6h1v4h-1zM12 4h1v1h1v6h-1v1h-1v-1h1V5h-1z"/>',
+    mute: '<path fill="#e2574c" d="M10 5h1v1h-1zM14 5h1v1h-1zM11 6h1v1h-1zM13 6h1v1h-1zM12 7h1v2h-1zM11 9h1v1h-1zM13 9h1v1h-1zM10 10h1v1h-1zM14 10h1v1h-1z"/>',
+    dark: '<path fill="#f0c04a" d="M6 1h4v1H8v1H7v2H6v5h1v2h1v1h2v1h3v1h-1v1H6v-1H4v-1H3v-2H2V5h1V3h1V2h2z"/><path fill="#fffbe0" d="M11 4h1v1h1v1h-1v1h-1V6h-1V5h1zM13 9h1v1h-1z"/>',
+    light: '<path fill="#f0a93c" d="M7 0h2v2H7zM7 14h2v2H7zM0 7h2v2H0zM14 7h2v2h-2zM2 2h2v2H2zM12 2h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2z"/><path fill="#f7c843" d="M6 3h4v1h2v2h1v4h-1v2h-2v1H6v-1H4v-2H3V6h1V4h2z"/>',
+    auto: '<path fill="#f7c843" d="M8 2H5v1H3v2H2v6h1v2h2v1h3z"/><path fill="#5b6ba8" d="M8 2h3v1h2v2h1v6h-1v2h-2v1H8z"/><path fill="#fffbe0" d="M10 5h1v1h-1zM11 9h1v1h-1z"/><path fill="#45364c" d="M7 4h1v4h3v1H7z"/>'
+  };
+  const pixel = inner => `<span class="icon"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${inner}</svg></span>`;
+
   /* ---------- 小音效：走路聲、點擊聲 ---------- */
   let soundOn = load("jp-sound") !== "off";
   const sound = Sound(soundOn), soundBtn = $("sound");
-  const drawSound = () => { soundBtn.textContent = soundOn ? "音效：開" : "音效：關"; };
+  const drawSound = () => {
+    soundBtn.innerHTML = pixel(ICONS.speaker + (soundOn ? ICONS.wave : ICONS.mute)) + "音效";
+    soundBtn.setAttribute("aria-label", soundOn ? "音效：開" : "音效：關");
+    soundBtn.classList.toggle("off", !soundOn);
+  };
   soundBtn.addEventListener("click", () => { soundOn = !soundOn; save("jp-sound", soundOn ? "on" : "off"); sound.set(soundOn); drawSound(); });
   drawSound();
   Bunny.onStep(sound.step);
@@ -459,7 +477,7 @@
     const a = h("a", "stop");
     a.href = "#" + l.id;
     a.dataset.id = l.id;
-    a.append(street.views[i], h("span", "no", `第 ${stopNo(l)} 站`), h("span", "name", l.title));
+    a.append(street.views[i], h("span", "no", `第 ${stopNo(l)} 站`), h("span", "name", l.short || l.title));
     nav.firstElementChild.append(a);
     drawBag(l);
   });
@@ -539,19 +557,27 @@
     b.addEventListener("click", () => b.classList.contains("on") ? stopAll() : playAll(shadow)));
 
   /* ---------- 白天／夜晚 ---------- */
-  const sysDark = matchMedia("(prefers-color-scheme: dark)");
-  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : sysDark.matches;
-  const labelTheme = () => {
-    themeBtn.textContent = isDark() ? "切換白天" : "切換夜晚";
+  // 夜晚（預設）→ 白天 → 自動（跟著時間）輪流換
+  const MODES = [["dark", "夜晚"], ["light", "白天"], ["auto", "自動"]];
+  let mode = Math.max(0, MODES.findIndex(m => m[0] === load("jp-theme")));
+  const isDark = () => root.dataset.theme === "dark";
+  function drawTheme() {
+    const [id, name] = MODES[mode];
+    root.dataset.theme = themeNow(id);
+    themeBtn.innerHTML = pixel(ICONS[id]) + name;
+    themeBtn.setAttribute("aria-label", `背景：${name}${id === "auto" ? "，跟著時間換" : ""}`);
     street.night(isDark());
-  };
+  }
   themeBtn.addEventListener("click", () => {
-    root.dataset.theme = isDark() ? "light" : "dark";
-    save("jp-theme", root.dataset.theme);
-    labelTheme();
+    mode = (mode + 1) % MODES.length;
+    save("jp-theme", MODES[mode][0]);
+    drawTheme();
   });
-  sysDark.addEventListener("change", labelTheme);
-  labelTheme();
+  // 自動的時候，開著網頁到了早上或傍晚也會換
+  const checkTime = () => { if (themeNow(MODES[mode][0]) !== root.dataset.theme) drawTheme(); };
+  setInterval(checkTime, 60000);
+  document.addEventListener("visibilitychange", checkTime);
+  drawTheme();
 
   document.body.classList.toggle("hide-zh", load("jp-hide-zh") === "true");
   document.body.classList.toggle("no-kana", load("jp-kana") === "false");

@@ -14,25 +14,34 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="兔兔日文">
   <script>
-    // 先套用上次選的白天／夜晚，避免畫面閃一下
-    try { var t = localStorage.getItem("jp-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) { }
+    // 先套用白天或夜晚，避免畫面閃一下。沒選過就是夜晚；auto 是跟著時間，早上六點到傍晚六點是白天
+    window.themeNow = function (t) { var h = new Date().getHours(); return t === "auto" ? (h >= 6 && h < 18 ? "light" : "dark") : t === "light" ? "light" : "dark"; };
+    try { var t = localStorage.getItem("jp-theme"); } catch (e) { }
+    document.documentElement.dataset.theme = themeNow(t);
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=LXGW+WenKai+TC:wght@400;700&display=swap">
   <!-- 改版時把所有 ?v= 的數字一起加 1，瀏覽器才不會新舊檔案混著用 -->
-  <link rel="stylesheet" href="css/style.css?v=30">
+  <link rel="stylesheet" href="css/style.css?v=31">
 </head>
 
 <body>
   <header class="top">
     <h1>兔兔的日本散步<small>日常生活日文口說練習</small></h1>
-    <div class="top-tools">
-      <button id="sound" class="ghost" type="button"></button>
-      <button id="theme" class="ghost" type="button"></button>
-    </div>
   </header>
+
+  <!-- 控制板：連勝、午睡券、紅蘿蔔，和四顆按鈕 -->
+  <section class="streak" aria-label="控制板">
+    <div id="streak"></div>
+    <div class="doors">
+      <button id="closet" class="closet-open" type="button" aria-label="兔兔衣櫃"><span class="icon"><canvas id="me" aria-hidden="true"></canvas></span>衣櫃</button>
+      <button id="decor" class="closet-open decor-open" type="button" aria-label="夏日祭典佈置"><span class="icon"><canvas id="lamp" aria-hidden="true"></canvas></span>祭典</button>
+      <button id="sound" class="closet-open" type="button"></button>
+      <button id="theme" class="closet-open" type="button"></button>
+    </div>
+  </section>
 
   <!-- 兔兔街：每一課一間店 -->
   <div class="street-box">
@@ -42,20 +51,6 @@
     <button id="prev" class="arrow" type="button" aria-label="看前面的站"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
     <button id="next-stops" class="arrow" type="button" aria-label="看後面的站"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
   </div>
-  <!-- 連勝、午睡券、衣櫃和祭典佈置 -->
-  <section class="streak" aria-label="連勝打卡與衣櫃">
-    <div id="streak"></div>
-    <div class="doors">
-    <button id="closet" class="closet-open" type="button">
-      <canvas id="me" aria-hidden="true"></canvas>
-      <span><strong>兔兔衣櫃</strong><span class="got"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#6fa35c" d="M3 0h1v2H3zM5 0h1v1H5zM4 1h1v1H4zM6 2h1v1H6z"/><path fill="#ea8a3f" d="M2 2h4v2H2zM2 4h3v1H2zM1 5h3v1H1zM1 6h2v1H1zM0 7h2v1H0z"/></svg><span><span id="wallet">0</span> 根可以用</span></span></span>
-    </button>
-    <button id="decor" class="closet-open decor-open" type="button">
-      <canvas id="lamp" aria-hidden="true"></canvas>
-      <span><strong>夏日祭典</strong><span class="got">佈置街道</span></span>
-    </button>
-    </div>
-  </section>
   <main id="app"></main>
 
   <!-- 固定在畫面下方的播放列 -->
@@ -75,29 +70,29 @@
   </div>
 
   <!-- 課程資料：照旅行的順序排，想換順序就調換這幾行。新增一課就多一個檔案，並在這裡多加一行 -->
-  <script src="lessons/06.js?v=30"></script>
-  <script src="lessons/07.js?v=30"></script>
-  <script src="lessons/08.js?v=30"></script>
-  <script src="lessons/09.js?v=30"></script>
-  <script src="lessons/10.js?v=30"></script>
-  <script src="lessons/01.js?v=30"></script>
-  <script src="lessons/02.js?v=30"></script>
-  <script src="lessons/03.js?v=30"></script>
-  <script src="lessons/04.js?v=30"></script>
-  <script src="lessons/05.js?v=30"></script>
-  <script src="lessons/11.js?v=30"></script>
-  <script src="lessons/12.js?v=30"></script>
-  <script src="lessons/13.js?v=30"></script>
+  <script src="lessons/06.js?v=31"></script>
+  <script src="lessons/07.js?v=31"></script>
+  <script src="lessons/08.js?v=31"></script>
+  <script src="lessons/09.js?v=31"></script>
+  <script src="lessons/10.js?v=31"></script>
+  <script src="lessons/01.js?v=31"></script>
+  <script src="lessons/02.js?v=31"></script>
+  <script src="lessons/03.js?v=31"></script>
+  <script src="lessons/04.js?v=31"></script>
+  <script src="lessons/05.js?v=31"></script>
+  <script src="lessons/11.js?v=31"></script>
+  <script src="lessons/12.js?v=31"></script>
+  <script src="lessons/13.js?v=31"></script>
 
-  <script src="js/festival.js?v=30"></script>
-  <script src="js/rooms.js?v=30"></script>
-  <script src="js/bunny.js?v=30"></script>
-  <script src="js/streak.js?v=30"></script>
-  <script src="js/sound.js?v=30"></script>
-  <script src="js/closet.js?v=30"></script>
-  <script src="js/decor.js?v=30"></script>
-  <script src="js/roleplay.js?v=30"></script>
-  <script src="js/app.js?v=30"></script>
+  <script src="js/festival.js?v=31"></script>
+  <script src="js/rooms.js?v=31"></script>
+  <script src="js/bunny.js?v=31"></script>
+  <script src="js/streak.js?v=31"></script>
+  <script src="js/sound.js?v=31"></script>
+  <script src="js/closet.js?v=31"></script>
+  <script src="js/decor.js?v=31"></script>
+  <script src="js/roleplay.js?v=31"></script>
+  <script src="js/app.js?v=31"></script>
 </body>
 
 </html>
