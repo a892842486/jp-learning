@@ -99,27 +99,56 @@
 
   function setStatus(t) { if (status.textContent !== t) status.textContent = t; }
 
+  const synth = window.speechSynthesis;
+  const missing = new Set();   // 還沒錄音的句子，記住就不用每次都等下載失敗
+  let talking = null;          // 留住正在唸的語音，不然手機可能中途回收，就收不到唸完的通知
+  let cancelled = 0;           // 上次打斷語音的時間
+
+  // iPhone 開靜音時也要出聲
+  function loud() {
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { }
+  }
+
   function halt() {
     if (curDone) curDone();
-    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    // 沒在唸就不要 cancel：iPhone 上 cancel 完馬上 speak，後面那句常常會不見
+    if (synth && (synth.speaking || synth.pending)) { synth.cancel(); cancelled = performance.now(); }
     player.pause();
   }
 
   // 沒有錄音檔時，改用瀏覽器內建的語音
-  function speakByBrowser(text, lang, done) {
-    if (!("speechSynthesis" in window)) return done();
+  function speakByBrowser(text, lang, done, isOver) {
+    if (!synth) return done();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang === "en" ? "en-US" : "ja-JP";
-    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(lang || "ja"));
+    const voice = synth.getVoices().find(v => v.lang.toLowerCase().startsWith(lang || "ja"));
     if (voice) u.voice = voice;
     u.rate = parseFloat(rate.value);
     u.onend = u.onerror = done;
-    speechSynthesis.speak(u);
+    let started = false;
+    u.onstart = () => { started = true; };
+    talking = u;
+    const go = () => {
+      if (isOver()) return;
+      synth.speak(u);
+      setTimeout(() => { if (!started) done(); }, 5000);  // 手機沒有回應時不要卡在這一句
+    };
+    // 剛打斷上一句就隔一下再唸，其他時候要在點擊當下馬上唸，iPhone 才會放行
+    if (performance.now() - cancelled < 80) setTimeout(go, 80); else go();
+  }
+
+  // iPhone 要在點擊時唸過一次，之後自動接下去的句子才能出聲，所以第一次點擊先唸一個無聲的空白
+  function unlock() {
+    if (!synth || synth.speaking || synth.pending || talking) return;
+    talking = new SpeechSynthesisUtterance(" ");
+    talking.volume = 0;
+    synth.speak(talking);
   }
 
   // 播放一句，回傳這一句實際花了多少毫秒
   function speak({ text, lang, el, key }) {
     halt();
+    loud();
     return new Promise(resolve => {
       const t0 = performance.now();
       let finished = false, fellBack = false;
@@ -133,11 +162,12 @@
       const fallback = () => {
         if (finished || fellBack) return;
         fellBack = true;
-        speakByBrowser(text, lang, done);
+        if (key && player.error && navigator.onLine) missing.add(key);
+        speakByBrowser(text, lang, done, () => finished);
       };
       curDone = done;
       el.classList.add("playing");
-      if (!key) return fallback();
+      if (!key || missing.has(key)) return fallback();
       player.onended = done;
       player.onerror = fallback;
       player.src = "audio/" + key + ".mp3";
@@ -387,6 +417,7 @@
   drawSound();
   Bunny.onStep(sound.step);
   // 所有按鈕和連結共用；own-sound 有自己的聲音
+  document.addEventListener("click", unlock);
   document.addEventListener("click", e => { const b = e.target.closest("button, a, summary, input[type=checkbox]"); if (!b || b.classList.contains("own-sound")) return;
     if (b.dataset.sound === "back") sound.back();
     else if (b.matches(".main, .level, .closet-open, .next, .stop")) sound.go();

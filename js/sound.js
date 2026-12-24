@@ -7,13 +7,15 @@ window.Sound = function (on, makeContext) {
   function ready() {
     if (!on || !AC) return null;
     if (!ctx) {
+      // iPhone 開靜音時預設不放網頁音效；標成「播放」類型就會出聲
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { }
       ctx = makeContext ? makeContext() : new AC();
       out = ctx.createBiquadFilter();  // 濾掉尖銳的高音，聽起來比較圓
       out.type = "lowpass";
       out.frequency.value = 3200;
       out.connect(ctx.destination);
     }
-    if (ctx.state === "suspended") ctx.resume();
+    if (ctx.state !== "running") ctx.resume();  // iPhone 接完電話、切走再回來會變成 interrupted
     return ctx;
   }
   // 一個音：音高從 from 滑到 to（花 slide 毫秒），總長 ms，wait 是延後幾毫秒
@@ -44,7 +46,7 @@ window.Sound = function (on, makeContext) {
     back() { if (ready()) { pop(415); pop(311, 80); } },
     // 答、答、答：左右腳音高差一點。還沒點過頁面就不出聲
     step() {
-      if (!on || !ctx || ctx.state === "suspended") return;
+      if (!on || !ctx || ctx.state !== "running") return;
       foot ^= 1;
       const f = foot ? 980 : 800;
       note(f, f * .55, 28, 70, VOLUME.step, "triangle", 0);
