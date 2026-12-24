@@ -513,7 +513,7 @@ body:has(.player[hidden]) { padding-bottom: 60px; }
 
   .stage { width: 100%; height: 100dvh; border: 0; border-radius: 0; }
 
-  .player { padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+  .player { padding: 6px 8px max(6px, calc(env(safe-area-inset-bottom) - 12px)); /* 只避開 iPhone 底部的橫條，不多留白 */ }
   #trail { display: none; } /* 句子多時小花會擠成一團，手機只留進度文字 */
   .status { font-size: .85rem; line-height: 1.3; }
   .status:not(:empty) { margin-bottom: 4px; }
