@@ -451,8 +451,11 @@
     // 整條街先畫在看不見的 all，再分給每一站自己的小畫布；一整張太寬時，有些手機會畫不出後半段
     const views = shops.map(() => { const v = document.createElement("canvas"); v.className = "view"; v.setAttribute("aria-hidden", "true"); size(v, LOT, H); return v; });
     const share = () => views.forEach((v, i) => v.getContext("2d").drawImage(all, i * LOT * 2, 0, LOT * 2, H * 2, 0, 0, LOT, H));
+    const deco = document.createElement("canvas"), decoC = size(deco, W, H);
+    let stages = [], decoKey = "";  // 每一站的祭典階段 0～3，裝飾畫在 js/festival.js
     let night = false, at = 0, x = 0, dir = 1, step = 0, raf = 0, last = 0, danceEnd = 0;
-    const target = i => Math.min((i + .5) * W / shops.length + 7, W - 22);  // 站在店門右邊，不擋住店面
+    // 站在店門右邊，不擋住店面；有攤位的第二階段起再往右一點
+    const target = i => stages[i] >= 2 ? Math.min((i + .5) * W / shops.length + 11, W - 18) : Math.min((i + .5) * W / shops.length + 7, W - 22);
 
     function paintBack() {
       const p = night ? NIGHT : DAY, a = size(sky, W, H), b = size(back, W, H);
@@ -486,6 +489,18 @@
         const x = Math.round((i + .5) * W / shops.length) - 18;
         if (LIVE[s]) LIVE[s]((ox, oy, w, h, col) => r(c, x + ox, G + oy, w, h, col), t);
       });
+      if (!window.Festival || !stages.some(Boolean)) return;
+      // 祭典裝飾格子多，每秒只重畫四次，兔兔走路時直接貼上次的
+      const now = [t, night, stages].join();
+      if (now !== decoKey) {
+        decoKey = now;
+        decoC.clearRect(0, 0, W, H);
+        shops.forEach((s, i) => {
+          const x = Math.round((i + .5) * W / shops.length) - 18;
+          if (stages[i]) Festival.draw((ox, oy, w, h, col) => r(decoC, x + ox, G + oy, w, h, col), s, stages[i], t, night);
+        });
+      }
+      c.drawImage(deco, 0, 0, W, H);
     }
     function paint(walking) {
       scene();
@@ -531,6 +546,7 @@
         if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
       },
       refresh() { if (!raf) paint(false); },  // 換裝後重畫
+      festival(list) { stages = list; if (!raf) { x = target(at); paint(false); } },
       night(on) { night = on; paintBack(); paint(false); }
     };
   }
@@ -578,7 +594,7 @@
     if (open) r(c, x + 7, y - 14, 2, 2, "#c9564a"); else r(c, x + 6, y - 14, 4, 1, k);
     r(c, x + 1, y - 11, 14, 14, w); r(c, x + 3, y - 11, 10, 14, apron); r(c, x + 5, y - 7, 6, 3, w);
   }
-  function counter(canvas, shop) {
+  function counter(canvas, shop, stage = 0) {
     const W = 200, CH = 52, c = size(canvas, W, CH);
     const [wall, main] = ROOMS[shop] || ["#eadfc6", "#7a5a72"];
     let talking = false, thinking = false, hopUntil = 0, danceEnd = 0, raf = 0, drawn = "";
@@ -586,7 +602,8 @@
       const beat = Math.floor(now / 160) % 2, hop = now < hopUntil && !calm.matches ? Math.round(Math.abs(Math.sin(now / 130)) * 6) : 0;
       const dots = thinking ? (calm.matches ? 3 : 1 + Math.floor(now / 400) % 3) : 0, bark = talking && beat;
       const party = now < danceEnd, m = party ? move(now) : null;
-      const key = party ? now : [bark, hop, dots].join();
+      const deco = stage && window.Festival && Festival.room, t = calm.matches ? 0 : Math.floor(now / 250);  // 店內的祭典裝飾
+      const key = party ? now : [bark, hop, dots, deco ? t : 0].join();
       if (key !== drawn) {
         drawn = key;
         r(c, 0, 0, W, CH, wall); r(c, 0, 0, W, 5, main); r(c, 0, 5, W, 1, "rgba(0,0,0,.12)");
@@ -596,6 +613,7 @@
           for (let i = 0; i < 7; i++) { const col = ["#d0584a", "#4f9d78", "#6a86c4", "#f0a35c", "#e79bb0"][(i + k * 2) % 5]; [[6 + i * 6, 5 + i % 2], [154 + i * 6, 6 - i % 2]].forEach(([x, t]) => { r(c, x, y + 8 - t, 4, t, col); r(c, x, y + 8 - t, .5, t, "rgba(255,255,255,.45)"); r(c, x + 1, y + 8 - t, 2, .5, "#fffdf6"); r(c, x + .5, y + 5.5, 3, 1.5, "#fffdf6"); r(c, x + 1, y + 6, 1.5, .5, col); r(c, x + 1, y + 8.5, 2, 1, "#fff3b8"); }); }
         });
         r(c, 0, 47, W, 5, "#d9c7a0");
+        if (deco) Festival.room((x, y, w, h, col) => r(c, x, y, w, h, col), shop, stage, t);
         shiba(c, 74, 41, party ? 5 - Math.round(m.hop / 1.5) : bark && !calm.matches ? 1 : 0, bark || party, main);
         r(c, 62, 37, 42, 11, "#a87b52"); r(c, 60, 35, 46, 3, "#c79a6a"); for (let i = 1; i < 6; i++) r(c, 62 + i * 7, 38, .5, 10, "#8a6046"); r(c, 95, 29, 8, 6, "#5a6276"); r(c, 96, 30, 6, 3, "#d3eef0"); r(c, 97, 31, 3, .5, "#5a6276"); r(c, 64, 33, 7, 2, "#d3dce4"); r(c, 65, 33.5, 5, .5, "#8d99a5"); r(c, 73, 32, 3, 3, "#d0584a"); r(c, 73.5, 30.5, 2, 1.5, "#6fa35c");
         pet(c, 116, 49 - (party ? m.hop : hop), 0, party ? m.dir : -1, false);
@@ -616,23 +634,5 @@
 
   const HANAMARU = '<svg class="hanamaru" viewBox="0 0 40 40" role="img" aria-label="花丸" fill="none" stroke="#d0493a" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="20" r="17.5" fill="#fffdf6" stroke="none"/><path d="M20 20c2-3 6 0 4 4s-10 3-10-4 9-11 14-5 2 15-7 15"/><path d="M12 10a5 5 0 0 1 8-3 5 5 0 0 1 9 2 5 5 0 0 1 5 8 5 5 0 0 1-1 9 5 5 0 0 1-7 6 5 5 0 0 1-10 1 5 5 0 0 1-8-5 5 5 0 0 1-2-9 5 5 0 0 1 6-9z"/></svg>';
 
-  // 每一站的小花：說得越多次長得越大，不用數字
-  const GROW = [1, 15, 40, 80, 150];  // 說幾次長到下一個樣子
-  const GROWN = ["還沒種下", "發芽了", "長葉子了", "有花苞了", "開花了", "開滿了"];
-  function sprout(n) {
-    const k = GROW.filter(g => n >= g).length, L = "#6fa35c", P = "#e79bb0", D = "#d07a95", Y = "#f0c75e";
-    const bloom = (x, y) => [[x + 1, y, 2, 4, P], [x, y + 1, 4, 2, P], [x + 1, y + 1, 2, 2, Y]];
-    const dots = [[3, 14, 10, 2, "#a87b52"], [5, 13, 6, 1, "#a87b52"], ...[
-      [],
-      [[7, 10, 1, 3, L], [5, 9, 2, 1, L], [8, 9, 2, 1, L]],
-      [[7, 7, 1, 6, L], [4, 9, 3, 2, L], [8, 8, 3, 2, L], [6, 6, 1, 1, L], [8, 6, 1, 1, L]],
-      [[7, 5, 1, 8, L], [4, 9, 3, 2, L], [8, 8, 3, 2, L], [6, 2, 3, 3, P], [6, 4, 3, 1, D]],
-      [[7, 5, 1, 8, L], [4, 9, 3, 2, L], [8, 8, 3, 2, L], ...bloom(5.5, 1)],
-      [[7, 5, 1, 8, L], [3, 8, 1, 3, L], [4, 10, 3, 1, L], [12, 8, 1, 3, L], [8, 10, 4, 1, L], ...bloom(5.5, 0), ...bloom(1, 5), ...bloom(10.5, 5)]
-    ][k]];
-    return `<svg class="sprout" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="${GROWN[k]}，說了 ${n} 次"><title>${GROWN[k]}，說了 ${n} 次</title>` +
-      dots.map(([x, y, w, ht, f]) => `<path fill="${f}" d="M${x} ${y}h${w}v${ht}h-${w}z"/>`).join("") + "</svg>";
-  }
-
-  window.Bunny = { sprout, dress(look) { wear = look; }, onStep(f) { stepSound = f; }, name: () => kindOf(wear).name, portrait, street, trail, counter, face, ticket, HANAMARU };
+  window.Bunny = { dress(look) { wear = look; }, onStep(f) { stepSound = f; }, name: () => kindOf(wear).name, portrait, street, trail, counter, face, ticket, HANAMARU };
 })();

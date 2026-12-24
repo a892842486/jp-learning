@@ -124,23 +124,12 @@ button, select {
 .stop:focus-visible { outline-offset: -4px; }
 .stop:hover .name { color: var(--accent); }
 .stop[aria-current] { border-color: var(--accent); }
-.stop .name { text-wrap: balance; }
+.stop .name { margin-bottom: 12px; text-wrap: balance; }
 .stop > span { padding: 0 12px; }
 .stop[aria-current] .name { font-weight: 700; }
 .stop .no { margin-top: 8px; color: var(--sub); font-size: .9rem; }
 
-.stop .got {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: auto 0 12px;
-  color: var(--sub);
-  font-size: .95rem;
-}
-
 .got svg { width: 16px; height: 16px; }
-.got .sprout { width: 48px; height: 48px; }
 
 /* 關卡裡這一輪撿到的紅蘿蔔 */
 .bag { position: relative; display: inline-flex; align-items: center; gap: 5px; margin-right: 6px; font-weight: 700; }
@@ -506,9 +495,7 @@ body:has(.player[hidden]) { padding-bottom: 60px; }
   .street-in { --shop: 132px; }
   .stop > span { padding: 0 6px; }
   .stop .no { margin-top: 4px; font-size: .8rem; }
-  .stop .name { font-size: .95rem; }
-  .stop .got { margin-bottom: 6px; font-size: .85rem; }
-  .got .sprout { width: 32px; height: 32px; }
+  .stop .name { margin-bottom: 8px; font-size: .95rem; }
 
   .streak { grid-template-columns: 1fr; gap: 8px; margin-top: 8px; padding: 10px 12px; }
   #streak { gap: 6px; padding: 0; }

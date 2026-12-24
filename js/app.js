@@ -20,13 +20,15 @@
   const CARROT = '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#6fa35c" d="M3 0h1v2H3zM5 0h1v1H5zM4 1h1v1H4zM6 2h1v1H6z"/><path fill="#ea8a3f" d="M2 2h4v2H2zM2 4h3v1H2zM1 5h3v1H1zM1 6h2v1H1zM0 7h2v1H0z"/></svg>';
 
   function drawBag(l) {
-    const stop = nav.querySelector(`[data-id="${l.id}"]`), n = roleplay.spoken(l), left = roleplay.lessonStamp(l);
-    stop.querySelector(".got").innerHTML = Bunny.sprout(n);
+    const stop = nav.querySelector(`[data-id="${l.id}"]`), left = roleplay.lessonStamp(l);
     stop.querySelector(".hanamaru")?.remove();
     if (left !== null) stop.insertAdjacentHTML("beforeend", Bunny.HANAMARU);
     stop.classList.toggle("faded", left !== null && left <= 0);
     drawStreak();
   }
+
+  // 在那一站說得越多次，店就越熱鬧
+  function drawFestival() { street.festival(lessons.map(l => Festival.stage(roleplay.spoken(l)))); }
 
   const STATE = { done: "打卡了", nap: "午睡", "": "沒有打卡" };
   function drawStreak() {
@@ -400,6 +402,7 @@
     h, jpEl, toLine, speak, stopAll, load, save, carrot: CARROT, onLeave: () => sound.back(),
     onChange(lesson) {
       drawBag(lesson);
+      drawFestival();
       app.querySelector(".levels").replaceWith(roleplay.list(lesson));
     },
     // 打卡或叫醒兔兔：回到街上，兔兔跳舞
@@ -437,10 +440,11 @@
     const a = h("a", "stop");
     a.href = "#" + l.id;
     a.dataset.id = l.id;
-    a.append(street.views[i], h("span", "no", `第 ${stopNo(l)} 站`), h("span", "name", l.title), h("span", "got"));
+    a.append(street.views[i], h("span", "no", `第 ${stopNo(l)} 站`), h("span", "name", l.title));
     nav.firstElementChild.append(a);
     drawBag(l);
   });
+  drawFestival();
 
   // 站牌超出畫面時，用左右箭頭看其他站
   const arrows = [["prev", -1], ["next-stops", 1]].map(([id, dir]) => {

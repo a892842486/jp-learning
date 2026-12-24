@@ -87,7 +87,7 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, carro
     return all.includes(null) ? null : Math.min(...all);
   }
 
-  // 這一站一共開口說了幾次，重複說同一句也算；街上的小花靠這個長大
+  // 這一站一共開口說了幾次，重複說同一句也算；街上的祭典靠這個變熱鬧
   function spoken(lesson) {
     const keys = [...new Set(levels(lesson).flatMap(l => l.mine.map(d => d.audio)))];
     return keys.reduce((sum, k) => sum + ((data.said[k] || {}).n || 0), 0);
@@ -147,7 +147,7 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, carro
     dialog.replaceChildren(top, canvas, talk, foot);
     dialog.setAttribute("aria-label", "角色扮演：" + level.title);
     if (!dialog.open) dialog.showModal();
-    scene = Bunny.counter(canvas, lesson.shop);
+    scene = Bunny.counter(canvas, lesson.shop, Festival.stage(spoken(lesson)));
 
     // 店員說話：先只給聲音，聽不懂再看字幕
     async function clerk(d) {
