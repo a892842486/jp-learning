@@ -1,5 +1,5 @@
 // 角色扮演：對方用語音問，你先開口，再對答案。app.js 會把共用的工具傳進來。
-window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, carrot, onChange, onCheckin, onLeave }) {
+window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, carrot, onChange, onCheckin, onLeave, festival }) {
   const TIMES = 3;     // 同一關建議練幾次，練滿才推薦下一關
   const DOUBLE = 2;    // 同一關第二次起，每句拿幾根紅蘿蔔（第一次是 1 根）
   const SLOW = 30000;  // 超過 30 秒多半是離開了，不列入平均
@@ -130,6 +130,7 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, carro
   async function open(lesson, level) {
     leave();
     const before = data.total, worth = times(level) ? DOUBLE : 1;
+    const stageBefore = festival().unlocked(lesson);
     const my = ++run, live = () => my === run;
 
     const top = h("div", "stage-top");
@@ -147,7 +148,7 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, carro
     dialog.replaceChildren(top, canvas, talk, foot);
     dialog.setAttribute("aria-label", "角色扮演：" + level.title);
     if (!dialog.open) dialog.showModal();
-    scene = Bunny.counter(canvas, lesson.shop, Festival.stage(spoken(lesson)));
+    scene = Bunny.counter(canvas, lesson.shop, festival().stage(lesson));
 
     // 店員說話：先只給聲音，聽不懂再看字幕
     async function clerk(d) {
@@ -242,10 +243,10 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, carro
       if (!r.ok) queue.push(d);
     }
 
-    finish(lesson, level, results, data.total - before);
+    finish(lesson, level, results, data.total - before, stageBefore);
   }
 
-  function finish(lesson, level, results, picked) {
+  function finish(lesson, level, results, picked, stageBefore) {
     const before = last(level);
     const timed = results.filter(r => r.ok && r.ms < SLOW);
     const avg = timed.length ? timed.reduce((a, r) => a + r.ms, 0) / timed.length : 0;
@@ -277,6 +278,15 @@ window.Roleplay = function ({ h, jpEl, toLine, speak, stopAll, load, save, carro
     }
     if (perfect) sum.append(h("p", "sub", `花丸會保持 ${stamp(level)} 天，之後再來練一次`));
     if (perfect) sum.insertAdjacentHTML("afterbegin", Bunny.HANAMARU);
+    // 這一輪讓店升級了
+    const grown = festival().unlocked(lesson);
+    if (grown > stageBefore) {
+      const box = h("div", "checkin"), icon = h("canvas", "lamp"), text = h("div");
+      Festival.icon(icon);
+      text.append(h("strong", "", `解鎖「${festival().name(grown)}」！`), h("span", "sub", festival().stage(lesson) < grown ? "到「夏日祭典」就能換上" : "這間店變熱鬧了，回街上看看"));
+      box.append(icon, text);
+      sum.querySelector("h3").after(box);
+    }
     sum.append(h("p", "", `第一次就說出來：${rec.ok} / ${rec.total} 句` + (before ? `（上次 ${before.ok} 句）` : "")));
     if (avg) sum.append(h("p", "", `平均 ${sec(avg)}` + (before && before.ms ? "，" + compare(avg, before.ms) : "，下次再來就能比較有沒有變快")));
     if (picked) sum.append(h("p", "", `撿到 ${picked} 根紅蘿蔔` + (rec.n > 1 ? "（重複練習，每句兩根）" : "")));

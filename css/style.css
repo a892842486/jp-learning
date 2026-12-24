@@ -187,7 +187,9 @@ button, select {
   line-height: 1.5;
 }
 
-.closet-open canvas { flex: none; width: 87px; height: 84px; image-rendering: pixelated; }
+.doors { display: grid; gap: 8px; }
+.closet-open canvas { flex: none; width: 58px; height: 56px; image-rendering: pixelated; }
+.closet-open #lamp { width: 40px; margin: 0 9px; }
 .closet-open strong { display: block; }
 
 .closet-open:hover { border-color: var(--accent); }
@@ -228,6 +230,23 @@ button, select {
 .stage .closet-foot { min-height: 78px; justify-content: center; border-top: 1px solid var(--line); }
 .closet-foot .sub { margin: 0; text-align: center; }
 .stage .big:disabled { border-color: var(--line); background: var(--panel); color: var(--sub); cursor: default; }
+
+/* ===== 祭典佈置 ===== */
+.lamp { flex: none; width: 40px; height: 58px; image-rendering: pixelated; }
+.stage .lamp { width: 40px; aspect-ratio: auto; }
+.decor-all { flex: none; display: grid; gap: 6px; padding: 4px 16px 12px; border-bottom: 1px solid var(--line); }
+.picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.picks button { min-height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); font-size: .95rem; white-space: nowrap; }
+.picks button:hover:not(:disabled) { border-color: var(--accent); }
+.picks button[aria-pressed=true] { border-color: var(--accent); background: var(--me); color: var(--accent); font-weight: 700; }
+.picks button:disabled { border-style: dashed; background: transparent; color: var(--sub); opacity: .55; cursor: default; }
+.decor .shelf > .sub { margin: 12px 0; }
+.shop-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.shop-card { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.shop-card > div { flex: 1; display: grid; gap: 4px; min-width: 0; }
+.shop-card .sub { font-size: .88rem; line-height: 1.4; }
+.shop-card strong { line-height: 1.35; }
+.stage .shop-card canvas { width: 110px; height: 115px; aspect-ratio: auto; border-radius: 10px; }
 
 /* 花丸：過關的印章 */
 .hanamaru { width: 40px; height: 40px; flex: none; rotate: 10deg; }
@@ -508,8 +527,11 @@ body:has(.player[hidden]) { padding-bottom: 60px; }
   .ticket { width: 45px; height: 27px; }
   .week .face { width: 22px; height: 22px; }
   .week li { font-size: .75rem; line-height: 1.35; }
-  .closet-open { gap: 10px; padding: 3px 12px; }
-  .closet-open > span { display: flex; flex: 1; align-items: center; justify-content: space-between; }
+  .doors { grid-template-columns: 1fr 1fr; }
+  .closet-open { justify-content: start; gap: 8px; padding: 4px 8px; }
+  .closet-open > span { line-height: 1.35; }
+  .closet-open .got { font-size: .85rem; gap: 4px; }
+  .closet-open #lamp { width: 28px; margin: 0 4px; }
   .closet-open canvas { width: 41px; height: 40px; }
   .closet-open strong { font-size: 1rem; }
   .closet-open .wallet { font-size: .9rem; }
@@ -550,3 +572,6 @@ body:has(.player[hidden]) { padding-bottom: 60px; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* 很窄的手機：衣櫃和祭典上下排 */
+@media (max-width: 350px) { .doors { grid-template-columns: 1fr; } }

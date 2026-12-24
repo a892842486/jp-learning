@@ -22,7 +22,7 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=LXGW+WenKai+TC:wght@400;700&display=swap">
   <!-- 改版時把所有 ?v= 的數字一起加 1，瀏覽器才不會新舊檔案混著用 -->
-  <link rel="stylesheet" href="css/style.css?v=21">
+  <link rel="stylesheet" href="css/style.css?v=22">
 </head>
 
 <body>
@@ -42,13 +42,19 @@
     <button id="prev" class="arrow" type="button" aria-label="看前面的站"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
     <button id="next-stops" class="arrow" type="button" aria-label="看後面的站"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
   </div>
-  <!-- 連勝、午睡券和衣櫃 -->
+  <!-- 連勝、午睡券、衣櫃和祭典佈置 -->
   <section class="streak" aria-label="連勝打卡與衣櫃">
     <div id="streak"></div>
+    <div class="doors">
     <button id="closet" class="closet-open" type="button">
       <canvas id="me" aria-hidden="true"></canvas>
       <span><strong>兔兔衣櫃</strong><span class="got"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#6fa35c" d="M3 0h1v2H3zM5 0h1v1H5zM4 1h1v1H4zM6 2h1v1H6z"/><path fill="#ea8a3f" d="M2 2h4v2H2zM2 4h3v1H2zM1 5h3v1H1zM1 6h2v1H1zM0 7h2v1H0z"/></svg><span><span id="wallet">0</span> 根可以用</span></span></span>
     </button>
+    <button id="decor" class="closet-open decor-open" type="button">
+      <canvas id="lamp" aria-hidden="true"></canvas>
+      <span><strong>夏日祭典</strong><span class="got">佈置街道</span></span>
+    </button>
+    </div>
   </section>
   <main id="app"></main>
 
@@ -68,27 +74,28 @@
   </div>
 
   <!-- 課程資料：照旅行的順序排，想換順序就調換這幾行。新增一課就多一個檔案，並在這裡多加一行 -->
-  <script src="lessons/06.js?v=21"></script>
-  <script src="lessons/07.js?v=21"></script>
-  <script src="lessons/08.js?v=21"></script>
-  <script src="lessons/09.js?v=21"></script>
-  <script src="lessons/10.js?v=21"></script>
-  <script src="lessons/01.js?v=21"></script>
-  <script src="lessons/02.js?v=21"></script>
-  <script src="lessons/03.js?v=21"></script>
-  <script src="lessons/04.js?v=21"></script>
-  <script src="lessons/05.js?v=21"></script>
-  <script src="lessons/11.js?v=21"></script>
-  <script src="lessons/12.js?v=21"></script>
-  <script src="lessons/13.js?v=21"></script>
+  <script src="lessons/06.js?v=22"></script>
+  <script src="lessons/07.js?v=22"></script>
+  <script src="lessons/08.js?v=22"></script>
+  <script src="lessons/09.js?v=22"></script>
+  <script src="lessons/10.js?v=22"></script>
+  <script src="lessons/01.js?v=22"></script>
+  <script src="lessons/02.js?v=22"></script>
+  <script src="lessons/03.js?v=22"></script>
+  <script src="lessons/04.js?v=22"></script>
+  <script src="lessons/05.js?v=22"></script>
+  <script src="lessons/11.js?v=22"></script>
+  <script src="lessons/12.js?v=22"></script>
+  <script src="lessons/13.js?v=22"></script>
 
-  <script src="js/festival.js?v=21"></script>
-  <script src="js/bunny.js?v=21"></script>
-  <script src="js/streak.js?v=21"></script>
-  <script src="js/sound.js?v=21"></script>
-  <script src="js/closet.js?v=21"></script>
-  <script src="js/roleplay.js?v=21"></script>
-  <script src="js/app.js?v=21"></script>
+  <script src="js/festival.js?v=22"></script>
+  <script src="js/bunny.js?v=22"></script>
+  <script src="js/streak.js?v=22"></script>
+  <script src="js/sound.js?v=22"></script>
+  <script src="js/closet.js?v=22"></script>
+  <script src="js/decor.js?v=22"></script>
+  <script src="js/roleplay.js?v=22"></script>
+  <script src="js/app.js?v=22"></script>
 </body>
 
 </html>

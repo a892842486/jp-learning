@@ -213,7 +213,7 @@
   // 每間店共用的骨架：旗子、向日葵、燈籠串、三角旗、煙火、大燈籠
   // lines 每串是 [x0, y0, x1, y1, 垂多少, [燈籠的 x]]，第一串從第一階段就有
   function base(d, stage, t, night, o) {
-    if (stage >= 3 && night) o.fire.forEach(([x, y], i) => firework(d, x, y, ((t + i * 9 + 8) % 28) / 28, [GOLD, PINK, "#8fd0e8"][i % 3]));
+    if (stage >= 3 && night && Festival.fire) o.fire.forEach(([x, y], i) => firework(d, x, y, ((t + i * 9 + 8) % 28) / 28, [GOLD, PINK, "#8fd0e8"][i % 3]));
     o.lines.forEach(([x0, y0, x1, y1, sag, xs], k) => {
       if (k && stage < 2) return;
       const at = rope(d, x0, y0, x1, y1, sag);
@@ -230,7 +230,7 @@
     // 撈金魚
     konbini(d, stage, t, night) {
       const lit = night;
-      if (stage >= 3 && night) [[14, -33, GOLD, 0], [25, -33.5, PINK, 9], [3.5, -33, "#8fd0e8", 17]].forEach(([x, y, col, o]) => firework(d, x, y, ((t + o + 8) % 28) / 28, col));
+      if (stage >= 3 && night && Festival.fire) [[14, -33, GOLD, 0], [25, -33.5, PINK, 9], [3.5, -33, "#8fd0e8", 17]].forEach(([x, y, col, o]) => firework(d, x, y, ((t + o + 8) % 28) / 28, col));
       if (stage >= 2) {
         // 兩邊的柱子和垂下來的燈籠串
         d(-4, -31, 1, 34, WOOD); d(-4, -31, .5, 34, "#a87b52"); d(39, -31, 1, 34, WOOD);
@@ -459,6 +459,10 @@
   }
 
   window.Festival = {
+    STEPS,
+    fire: true,  // 要不要放煙火，在「夏日祭典」裡切換
+    // 衣櫃旁邊按鈕上的大燈籠
+    icon(canvas) { const c = canvas.getContext("2d"); canvas.width = 20; canvas.height = 29; big((x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x * 2, y * 2, w * 2, h * 2); }, 1, 2, 0, false); },
     stage: n => STEPS.filter(s => n >= s).length,
     draw(d, shop, stage, t, night) { if (SHOPS[shop]) SHOPS[shop](d, stage, t, night); },
     room(d, shop, stage, t) { if (ROOMS[shop]) ROOMS[shop](d, stage, t); else if (INSIDE[shop]) inside(d, shop, stage, t); }

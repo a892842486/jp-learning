@@ -28,7 +28,7 @@
   }
 
   // 在那一站說得越多次，店就越熱鬧
-  function drawFestival() { street.festival(lessons.map(l => Festival.stage(roleplay.spoken(l)))); }
+  function drawFestival() { street.festival(lessons.map(decor.stage)); }
 
   const STATE = { done: "打卡了", nap: "午睡", "": "沒有打卡" };
   function drawStreak() {
@@ -399,7 +399,7 @@
   }
 
   const roleplay = Roleplay({
-    h, jpEl, toLine, speak, stopAll, load, save, carrot: CARROT, onLeave: () => sound.back(),
+    h, jpEl, toLine, speak, stopAll, load, save, carrot: CARROT, onLeave: () => sound.back(), festival: () => decor,
     onChange(lesson) {
       drawBag(lesson);
       drawFestival();
@@ -423,7 +423,7 @@
   document.addEventListener("click", unlock);
   document.addEventListener("click", e => { const b = e.target.closest("button, a, summary, input[type=checkbox]"); if (!b || b.classList.contains("own-sound")) return;
     if (b.dataset.sound === "back") sound.back();
-    else if (b.matches(".main, .level, .closet-open, .next, .stop")) sound.go();
+    else if (b.matches(".main, .level, .closet-open, .decor-open, .next, .stop")) sound.go();
     else sound.tap();
   }, true);
 
@@ -433,6 +433,10 @@
     onChange() { street.refresh(); drawStreak(); }
   });
   $("closet").addEventListener("click", closet.open);
+
+  const decor = Decor({ h, load, save, sound, lessons, stopNo, spoken: roleplay.spoken, isDark: () => isDark(), onChange: drawFestival });
+  Festival.icon($("lamp"));
+  $("decor").addEventListener("click", decor.open);
 
   /* ---------- 課程切換（網址 # 後面是課程的 id，上一頁也能用） ---------- */
   const street = Bunny.street(nav, lessons.map(l => l.shop));

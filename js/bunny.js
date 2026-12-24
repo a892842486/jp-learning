@@ -546,9 +546,19 @@
         if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
       },
       refresh() { if (!raf) paint(false); },  // 換裝後重畫
-      festival(list) { stages = list; if (!raf) { x = target(at); paint(false); } },
+      festival(list) { stages = list; decoKey = ""; if (!raf) { x = target(at); paint(false); } },
       night(on) { night = on; paintBack(); paint(false); }
     };
+  }
+
+  // 祭典佈置裡的小圖：單獨一間店，不會動
+  function shop(canvas, s, stage, night) {
+    const p = night ? NIGHT : DAY, c = size(canvas, LOT, H), d = (x, y, w, h, col) => r(c, x + 4, G + y, w, h, col);
+    p.sky.forEach((col, i) => r(c, 0, i * 9, LOT, 10, col));
+    r(c, 0, G - 7, LOT, 7, p.hill); r(c, 0, G, LOT, H - G, p.road); r(c, 0, G, LOT, 1, p.curb);
+    (SHOPS[s] || SHOPS.house)(d, p);
+    if (LIVE[s]) LIVE[s](d, 0);
+    if (stage) Festival.draw(d, s, stage, 0, night);
   }
 
   /* ---------- 播放列上的小路：一句一朵小花，小兔走到哪就唸到哪 ---------- */
@@ -634,5 +644,5 @@
 
   const HANAMARU = '<svg class="hanamaru" viewBox="0 0 40 40" role="img" aria-label="花丸" fill="none" stroke="#d0493a" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="20" r="17.5" fill="#fffdf6" stroke="none"/><path d="M20 20c2-3 6 0 4 4s-10 3-10-4 9-11 14-5 2 15-7 15"/><path d="M12 10a5 5 0 0 1 8-3 5 5 0 0 1 9 2 5 5 0 0 1 5 8 5 5 0 0 1-1 9 5 5 0 0 1-7 6 5 5 0 0 1-10 1 5 5 0 0 1-8-5 5 5 0 0 1-2-9 5 5 0 0 1 6-9z"/></svg>';
 
-  window.Bunny = { dress(look) { wear = look; }, onStep(f) { stepSound = f; }, name: () => kindOf(wear).name, portrait, street, trail, counter, face, ticket, HANAMARU };
+  window.Bunny = { dress(look) { wear = look; }, onStep(f) { stepSound = f; }, name: () => kindOf(wear).name, portrait, street, shop, trail, counter, face, ticket, HANAMARU };
 })();
