@@ -206,11 +206,9 @@
   }
   function drawGrow() { $("grow").style.transform = `scaleX(${roleplay.heard()})`; }
 
-  // 點一句就播放，正在唸的時候再點一次就停
+  // 點一句就播放，還沒唸完再點一次就從頭重播
   async function playOne(line) {
-    const again = line.el.classList.contains("playing");
     stopAll();
-    if (again) return;
     const my = token, ms = await speak(line);
     if (my === token && ms > HEARD_MIN) reward(false);
   }

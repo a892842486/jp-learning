@@ -38,11 +38,13 @@ window.Closet = function ({ h, load, save, earned, carrot, sound, onChange }) {
       ["萬聖節", ["pumpkin", "南瓜裝", 3], ["stem", "南瓜帽", 5]],
       ["泡湯", ["towel", "泡湯浴巾", 3], ["onsen", "泡湯毛巾", 3]],
       ["晚安", ["pajama", "月亮睡衣", 3], ["nightcap", "睡帽", 3]]] },
-    { kind: "body", name: "單件衣服", items: [["drape", "披著浴巾", 3], ["bib", "格子領巾", 3], ["duck", "小鴨泳圈", 3], ["hoodie", "連帽上衣", 3], ["randoseru", "紅色書包", 5], ["apron", "店員圍裙", 5]] },
-    { kind: "head", name: "單件頭飾", items: [["bow", "蝴蝶結", 3], ["glasses", "讀書眼鏡", 3], ["shades", "墨鏡", 3], ["leaf", "狸貓葉子", 3], ["chick", "小雞", 3], ["wreath", "花圈", 3], ["phones", "耳機", 5], ["beanie", "毛線帽", 5], ["straw", "草帽", 5], ["beret", "貝雷帽", 5], ["crown", "小皇冠", 8]] }
+    { kind: "body", name: "單件衣服", items: [["drape", "披著浴巾", 3], ["bib", "格子領巾", 3], ["duck", "小鴨泳圈", 3], ["hoodie", "連帽上衣", 3], ["randoseru", "紅色書包", 5], ["apron", "店員圍裙", 5],
+      ["box", "易碎紙箱", 3], ["tub", "落跑浴缸", 5], ["shrimp", "炸蝦麵衣", 5], ["burger", "沒蓋好的漢堡", 5], ["shark", "被鯊魚咬住", 8], ["turtle", "龜殼", 5], ["snail", "蝸牛殼", 5], ["rocket", "火箭背包", 8]] },
+    { kind: "head", name: "單件頭飾", items: [["bow", "蝴蝶結", 3], ["glasses", "讀書眼鏡", 3], ["shades", "墨鏡", 3], ["leaf", "狸貓葉子", 3], ["chick", "小雞", 3], ["wreath", "花圈", 3], ["phones", "耳機", 5], ["beanie", "毛線帽", 5], ["straw", "草帽", 5], ["beret", "貝雷帽", 5], ["crown", "小皇冠", 8],
+      ["egg", "荷包蛋", 3], ["sushi", "鮭魚壽司", 5], ["plunger", "馬桶吸盤", 3], ["cone", "交通錐", 3], ["octopus", "章魚", 5], ["icecream", "倒栽甜筒", 5], ["cactus", "仙人掌盆栽", 5], ["copter", "竹蜻蜓", 3], ["ufo", "被幽浮抓走", 8], ["bulb", "想到了！", 3]] }
   ];
   const TABS = [["套裝", 2, 3], ["單件", 3, 5], ["動物和毛色", 0, 2]];  // 分頁名稱，放 SHELF 的第幾類到第幾類
-  const ALWAYS = ["animal", "fur"];  // 這兩類不能脫掉，只能換
+  const BASIC = { animal: "rabbit", fur: "cream" };  // 這兩類不能脫掉，再點一次就變回原本的
 
   let state = {};
   try { state = JSON.parse(load("jp-closet")) || {}; } catch (e) { /* 資料壞掉就從奶油兔開始 */ }
@@ -66,7 +68,9 @@ window.Closet = function ({ h, load, save, earned, carrot, sound, onChange }) {
 
   function change(kind, id) {
     const wear = { ...trying };
-    if (wear[kind] === id && !ALWAYS.includes(kind)) delete wear[kind]; else wear[kind] = id;
+    if (wear[kind] !== id) wear[kind] = id;
+    else if (BASIC[kind]) wear[kind] = BASIC[kind];
+    else delete wear[kind];
     return wear;
   }
 
