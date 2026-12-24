@@ -537,6 +537,15 @@
   $("kana").addEventListener("change", e => setKana(e.target.checked));
   $("hide-zh").addEventListener("change", e => setHideZh(e.target.checked));
 
+  // iPhone 不讓網頁自己安裝，所以在瀏覽器裡提示怎麼加到主畫面；從主畫面打開時不顯示，關掉後也不再出現
+  if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone && !load("jp-install-tip")) {
+    const tip = h("aside", "install-tip"), close = h("button", "ghost", "知道了");
+    close.type = "button";
+    close.addEventListener("click", () => { save("jp-install-tip", "off"); tip.remove(); });
+    tip.append(h("p", "", "想當成 App 用？按瀏覽器的「分享」，再選「加入主畫面」"), close);
+    document.body.append(tip);
+  }
+
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   // 隔天回到還開著的分頁時，換成今天的紅蘿蔔
   document.addEventListener("visibilitychange", () => {

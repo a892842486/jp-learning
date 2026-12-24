@@ -421,6 +421,23 @@ rt { font-size: .56em; font-weight: 400; color: var(--sub); user-select: none; }
   text-decoration: none;
 }
 
+/* ===== 加入主畫面的小提示（iPhone 瀏覽器才有，播放列出現時讓位） ===== */
+.install-tip {
+  position: fixed;
+  z-index: 2;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.install-tip p { flex: 1; margin: 0; font-size: .92rem; line-height: 1.5; }
+.install-tip .ghost { flex: none; min-height: 44px; }
+body:has(.player:not([hidden])) .install-tip { display: none; }
+body:has(.player[hidden]):has(.install-tip) { padding-bottom: 110px; }
+
 /* ===== 下方播放列 ===== */
 .player {
   position: fixed;
