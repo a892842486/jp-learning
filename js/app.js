@@ -423,9 +423,9 @@
       drawFestival();
       app.querySelector(".levels").replaceWith(roleplay.list(lesson));
     },
-    // 打卡或叫醒兔兔：回到街上，兔兔跳舞
+    // 打卡或叫醒兔兔（一天最多一次）：街道不在畫面上才滑過去，看兔兔跳舞
     onCheckin() {
-      scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
+      nav.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
       street.dance();
     }
   });
@@ -535,8 +535,13 @@
       nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, behavior: first || calm.matches ? "auto" : "smooth" });
     });
     street.go(lessons.indexOf(lesson), first);
+    const at = scrollY;
     render(lesson);
-    scrollTo(0, 0);
+    if (first) return scrollTo(0, 0);
+    // 點站牌時畫面停在原地；街道已經滑出畫面（從最下面按「去下一站」）才回到街道
+    const box = nav.parentElement;
+    scrollTo(0, at);
+    if (box.getBoundingClientRect().bottom < 80) scrollTo({ top: box.offsetTop - 8, behavior: calm.matches ? "auto" : "smooth" });
   }
 
   /* ---------- 控制列 ---------- */
