@@ -175,11 +175,16 @@
   };
   const art = (d, x, y, name) => pic(d, x, y, ART[name], PAL);
 
-  // 白底紅字的「夏日祭」立旗，兩根木桿撐著
+  // 藍底白字的「夏祭り」立旗，兩根木桿撐著
   function festa(d, x, y) {
     d(x - .5, y - 1, 1, 21, WOOD); d(x - .5, y - 1, 7, 1, WOOD); d(x + 5.5, y - 1, 1, 4, WOOD);
-    d(x + .5, y, 5.5, 18, WHITE); [..."夏日祭"].forEach((ch, i) => word(d, ch, x + 1, y + .5 + i * 5, RED));
-    d(x + .5, y + 16, 5.5, 2, BLUE); row(3, i => { d(x + 1 + i * 2, y + 16, 1, .5, WHITE); d(x + .5 + i * 2, y + 17, 1, .5, "#a9d4e4"); });
+    d(x + .5, y, 5.5, 18, NAVY); [..."夏祭り"].forEach((ch, i) => word(d, ch, x + 1, y + .5 + i * 5, WHITE));
+    d(x + .5, y + 16, 5.5, 2, "#a9d4e4"); row(3, i => { d(x + 1 + i * 2, y + 16, 1, .5, NAVY); d(x + .5 + i * 2, y + 17, 1, .5, WHITE); });
+  }
+  // 店內牆上的「夏祭り」布旗
+  function cloth(d) {
+    d(109, 10, 20.5, .5, WOOD); d(110, 10.5, 18.5, 7, NAVY); d(110, 16, 18.5, 1.5, "#a9d4e4"); row(9, i => d(110.5 + i * 2, 16, 1, .5, NAVY));
+    [..."夏祭り"].forEach((ch, i) => word(d, ch, 111.5 + i * 5.5, 11, WHITE));
   }
   // 寫著「祭」的大燈籠
   function big(d, x, y, t, lit) {
@@ -402,8 +407,7 @@
       if (stage < 2) return;
 
       // 牆上的布旗、風鈴、團扇
-      d(109, 10, 20.5, .5, WOOD); d(110, 10.5, 18.5, 7, NAVY); d(110, 16, 18.5, 1.5, "#a9d4e4"); row(9, i => d(110.5 + i * 2, 16, 1, .5, NAVY));
-      [..."夏祭り"].forEach((ch, i) => word(d, ch, 111.5 + i * 5.5, 11, WHITE));
+      cloth(d);
       d(53, 21, 5, 5, RED); d(52.5, 22, 6, 3, RED); fish(d, 53.5, 22, false, WHITE); d(55, 26, 1, 4, "#c79a6a");
       // 撈金魚的水槽，和店外的攤位呼應
       d(154, 40, 28, 9, NAVY); d(154.5, 40.5, 27, 3, "#8fd0e8"); d(154.5, 40.5, 27, .5, "#d3eef0"); d(154.5, 43.5, 27, 4.5, BLUE); d(154, 48.5, 28, 1, WOOD);
@@ -442,8 +446,7 @@
     [9, 20, 31, 42, 52].forEach((x, i) => small(d, x, a, t, i, true));
     [150, 160, 171, 182, 192].forEach((x, i) => small(d, x, b, t, i + 2, true));
     if (stage < 2) return;
-    d(109, 10, 20.5, .5, WOOD); d(110, 10.5, 18.5, 7, WHITE); d(110, 16.5, 18.5, 1, BLUE); row(9, i => d(110.5 + i * 2, 16.5, 1, .5, WHITE));
-    [..."夏日祭"].forEach((ch, i) => word(d, ch, 111.5 + i * 5.5, 11, RED));
+    cloth(d);
     d(52, 20.5, 5, 7, o.bg); d(51.5, 21.5, 6, 5, o.bg); art(d, Math.round(109 - ART[o.icon][0].length / 2) / 2, Math.round(48 - ART[o.icon].length / 2) / 2, o.icon); d(54, 27.5, 1, 4, "#c79a6a");
     // 右邊的小攤位
     d(154, 41, 28, 5, WOOD); d(154.5, 41.5, 27, 4, "#e8f3f2"); const gap = 27 / o.goods.length;
