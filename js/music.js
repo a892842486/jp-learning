@@ -2,7 +2,7 @@
 // 想改大小聲改 VOLUME；想改休息多久改 REST（秒，最短和最長）。
 // song 是歌名（一直放那一首）、"random"（隨機）或空字串（靜音）
 window.Music = function (song, isNight, makeContext) {
-  const VOLUME = .8, REST = [14, 32], HUSHED = .1;
+  const VOLUME = .8, REST = [14, 32], HUSHED = .6;
   const AC = window.AudioContext || window.webkitAudioContext;
   let loud = 1, ctx = null, master = null, duck = null, room = null, piece = null;
   let nextAt = 0, last = -1, quiet = 0;
@@ -57,12 +57,12 @@ window.Music = function (song, isNight, makeContext) {
 
   return {
     wake: ready,  // 瀏覽器規定要先點過頁面才能出聲
-    // 唸日文時音樂退到很遠，唸完過一會兒才慢慢回來
+    // 唸日文時音樂只小聲一點點，唸完馬上回來；練習時也要聽得到
     hush(v) {
       clearTimeout(quiet);
       if (!ctx) return;
       if (v) glide(duck, HUSHED, .3);
-      else quiet = setTimeout(() => glide(duck, 1, 3), 3500);
+      else quiet = setTimeout(() => glide(duck, 1, 1.2), 600);
     },
     // 1 是原本的音量，2 是最大聲。耳朵對音量的感覺不是照倍數，所以多乘一次
     volume(v) {

@@ -3,7 +3,7 @@ window.LESSONS = window.LESSONS || [];
 window.LESSONS.push({
   id: 5,
   title: "牛丼連鎖店",
-  jpTitle: "牛丼チェーン（すき家・吉野家・松屋）",
+  jpTitle: "牛丼チェーン",
   shop: "gyudon",
   scene: "一個人走進牛丼店，點餐、加料、結帳。",
 

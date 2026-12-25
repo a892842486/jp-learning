@@ -2,9 +2,8 @@
 window.LESSONS = window.LESSONS || [];
 window.LESSONS.push({
   id: 2,
-  title: "便利商店食物與服務",  // short 是街上站牌的短名字
-  short: "加熱與袋子",
-  jpTitle: "コンビニの食べ物・サービス",
+  title: "加熱與袋子",
+  jpTitle: "お弁当、温めますか",
   shop: "bento",
   scene: "買了便當和飲料，店員問你要不要加熱、買袋子。",
 
