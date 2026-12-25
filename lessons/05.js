@@ -5,7 +5,7 @@ window.LESSONS.push({
   title: "牛丼連鎖店",
   jpTitle: "牛丼チェーン（すき家・吉野家・松屋）",
   shop: "gyudon",
-  scene: "你一個人走進牛丼連鎖店，點餐、加點配料，吃飽後結帳。",
+  scene: "一個人走進牛丼店，點餐、加料、結帳。",
 
   dialogue: [
     { title: "進店與入座" },

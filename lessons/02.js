@@ -6,7 +6,7 @@ window.LESSONS.push({
   short: "加熱與袋子",
   jpTitle: "コンビニの食べ物・サービス",
   shop: "bento",
-  scene: "你在便利商店買了便當和飲料，店員問你要不要加熱、附筷子、買袋子。",
+  scene: "買了便當和飲料，店員問你要不要加熱、買袋子。",
 
   dialogue: [
     // 基本對話

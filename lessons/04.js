@@ -6,7 +6,7 @@ window.LESSONS.push({
   short: "熟食與半額",
   jpTitle: "スーパーの惣菜・割引商品",
   shop: "sozai",
-  scene: "傍晚你到超市熟食區挑便當，看到半價貼紙，確認食用期限後去結帳。",
+  scene: "傍晚去熟食區挑便當，發現半價貼紙。",
 
   dialogue: [
     { title: "熟食區購物" },

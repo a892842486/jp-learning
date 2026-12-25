@@ -5,7 +5,7 @@ window.LESSONS.push({
   title: "超市購物",
   jpTitle: "スーパー",
   shop: "super",
-  scene: "你到日本超市買雞蛋和牛奶，找不到就問店員，最後拿著籃子去結帳。",
+  scene: "買雞蛋和牛奶，找不到就問店員，再去結帳。",
 
   dialogue: [
     { title: "詢問商品位置" },
